@@ -4,7 +4,7 @@ Deliver ice cream by scooter in a seaside town where light only travels at ten m
 
 **[Play it in your browser](https://talmiller2.github.io/relativistic-gelato/)**, on a phone or a computer.
 
-![Riding through the Roman town, with the street ahead turning blue](preview.jpg)
+![Riding through the Roman town, with the colours ahead shifted toward blue](preview.jpg)
 
 ## How to play
 

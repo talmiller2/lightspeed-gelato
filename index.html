@@ -137,7 +137,7 @@ input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--rasp)}
 <div class="sheet ld" id="menu"><div class="card">
   <h1>Relativistic Gelato</h1>
   <p id="intro">In this town, light only moves at <b class="cv">10</b> metres a second. Time always feels normal to you, and your cone melts at its usual pace. But near light speed, a trip that takes the town a minute can take you fifteen seconds, so the cone arrives frozen.</p>
-  <p>Hold <b>Forward</b> and the street ahead turns blue. Hold <b>Back</b> and it turns red. Steer with your left thumb, or use the arrow keys.</p>
+  <p>Hold <b>Forward</b> and every colour ahead slides toward blue. Hold <b>Back</b> and they slide toward red. Steer with your left thumb, or use the arrow keys.</p>
   <p>Six cones finish a shift. Each new shift, light gets slower and customers less patient. Tap the small map to see the whole town.</p>
   <div class="row"><button class="go" id="play" disabled>Loading</button><button class="alt" id="free" disabled>Free ride</button></div>
   <p id="best" style="font-size:14px"></p>
@@ -150,12 +150,12 @@ input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--rasp)}
   <div class="sl"><label for="cs">Speed of light</label><span><span class="cv">10</span> m/s</span></div>
   <input type="range" id="cs" min="4" max="60" step="0.5" value="10">
   <div class="vol"><label for="va">Volume<input type="range" id="va" min="0" max="100" step="5"></label><label for="ve">Engine<input type="range" id="ve" min="0" max="100" step="5"></label></div>
-  <label class="tg"><input type="checkbox" id="tn"><span>Night<small>Watch the lamps come on at the speed of light</small></span></label>
+  <label class="tg"><input type="checkbox" id="tn"><span>Night</span></label>
   <label class="tg"><input type="checkbox" id="tw" checked><span>Warped view<small>Streets bend and bunch up ahead of you</small></span></label>
-  <label class="tg"><input type="checkbox" id="td" checked><span>Colour shift<small>Blue where you are heading, red where you came from</small></span></label>
+  <label class="tg"><input type="checkbox" id="td" checked><span>Colour shift<small>Every wavelength slides: shorter ahead, longer behind</small></span></label>
   <label class="tg"><input type="checkbox" id="tb" checked><span>Headlight effect<small>Brighter where you are heading, darker behind</small></span></label>
   <label class="tg"><input type="checkbox" id="tl" checked><span>Delayed light<small>You see things as they were, not as they are</small></span></label>
-  <label class="tg"><input type="checkbox" id="tf"><span>Full-strength physics<small>Real colours and glare, hard to see through</small></span></label>
+  <label class="tg"><input type="checkbox" id="tf"><span>True brightness<small>Full glare ahead and darkness behind, hard to see through</small></span></label>
   <div class="row"><button class="go" id="res">Resume</button><button class="alt" id="quit">End ride</button></div>
 </div></div>
 
@@ -254,7 +254,7 @@ void main(){
 }`;
 const FS=`
 precision highp float;precision highp sampler2D;
-uniform vec3 uP,uB,uTgt,uCol;uniform float uG,uC,uT,uDop,uDopR,uChr,uBeam,uExp,uLag,uSoft;uniform vec4 uSeg[6];uniform float uLow,uSpin,uN,uOn,uOff_;${HILL}uniform mat3 uRot;
+uniform vec3 uP,uB,uTgt,uCol;uniform float uG,uC,uT,uDop,uBeam,uExp,uLag,uSoft;uniform vec4 uSeg[6];uniform float uLow,uSpin,uN,uOn,uOff_;${HILL}uniform mat3 uRot;
 uniform sampler2D uKind,uSky,uSh,uAO,uMapC,uMapN,uPavC,uPavN,uGrC,uWat,uDash,uMir;
 varying vec3 vC,vN,vR,vP,vL,vVel;varying vec4 vU;varying float vT,vO; // vP: place on the plan, vL: direction on the plan, vVel: real velocity
 const vec3 SUN=vec3(.4150,.7420,.5260),SUNC=vec3(3.35,2.85,2.2);
@@ -273,21 +273,33 @@ vec3 skyAt(vec3 d,float lod){
   vec2 uv=vec2(atan(d.z,d.x)/6.28318+.4514,(asin(clamp(d.y,-1.,1.))+.17453)/1.74533);
   vec3 t=lin(texture2DLodEXT(uSky,uv,lod).rgb);return t/(1.012-t);
 }
-// reflectance outside the visible band is estimated from the visible colour
-float S(vec3 c,float l){
-  float uv=c.b*.45+dot(c,vec3(.1)),ir=dot(c,vec3(.45,.45,.2))*1.15;
-  if(l<450.)return mix(uv,c.b,clamp((l-370.)/80.,0.,1.));
-  if(l<540.)return mix(c.b,c.g,(l-450.)/90.);
-  if(l<620.)return mix(c.g,c.r,(l-540.)/80.);
-  return mix(c.r,ir,clamp((l-620.)/160.,0.,1.));
+/* Colour as a spectrum. Each surface gets a smooth spectrum that looks like its own colour, continued into the infrared and ultraviolet.
+   The Doppler factor d slides that whole spectrum: what reaches the eye at wavelength l set out at l*d. The eye's response is then summed over nine wavelengths. */
+float gI,gW; // infrared brightness against the brightest visible band, and how strongly water in the material shows
+vec3 rho(vec3 l,vec3 a,float ir,float uv,float d){
+  vec3 b=1.-smoothstep(465.,525.,l),e=smoothstep(560.,615.,l),v=a.b*b+a.r*e+a.g*(1.-b-e);
+#ifdef SKY
+  float p=clamp(log(max(a.b,1e-4)/max(a.r,1e-4))*3.12,0.,4.);                       // scattered light: bluer always means brighter
+  return mix(v,a.r*pow(620./l,vec3(p)),step(620.,l))*mix(vec3(1.),pow(450./l,vec3(p)),step(l,vec3(450.)));
+#else
+  v=mix(v,vec3(ir),smoothstep(670.,790.,l));v=mix(vec3(uv),v,smoothstep(270.,440.,l));
+  if(gI<2.){vec3 f=(l-870.)/105.;v*=1.-.42*clamp(1.-a.b/max(a.r,1e-4),0.,1.)*exp(-f*f);} // iron oxide in ochre paint, brick and terracotta
+  float s=30.*d,wx=sqrt(8100.+s*s),wy=sqrt(12100.+s*s);vec3 x=(l-1450.)/wx,y=(l-1940.)/wy,z=max(l-2300.,0.)/900.;
+  return v*(1.-gW*(67.*exp(-x*x)/wx+104.*exp(-y*y)/wy+.6*min(z,1.)));                      // water bands, blurred to the spacing of the samples
+#endif
+}
+vec3 shift(vec3 c,float d){
+  if(abs(d-1.)<.003)return c;
+  d=clamp(d,.14,7.);vec3 a=max(mat3(1.0189,-0.0573,0.0300,-0.0554,1.0789,0.0048,0.0365,-0.0216,0.9651)*c,0.),o=vec3(0.);float m=max(a.r,max(a.g,a.b)),ir=gI*(.5*a.r+.5*m),uv=.42*a.b+.06*m,n=0.;
+  {vec3 l=vec3(415.0,449.0,483.0),t=vec3(393.4886,249.8724,169.0385)/(exp(2480.7/(l*d))-1.);n+=dot(t,vec3(0.0022,0.0149,0.0676));o+=mat3(0.0271,-0.0276,0.2236,0.0307,-0.0476,0.5873,-0.1057,0.0969,0.2882)*(rho(l*d,a,ir,uv,d)*t);} // t: sunlight, a black body at 5800 K, shifted the same way
+  {vec3 l=vec3(517.0,551.0,585.0),t=vec3(120.2991,89.2134,68.4435)/(exp(2480.7/(l*d))-1.);n+=dot(t,vec3(0.2185,0.3154,0.2416));o+=mat3(-0.2261,0.3719,0.0077,0.0064,0.4446,-0.0543,0.4970,0.1939,-0.0379)*(rho(l*d,a,ir,uv,d)*t);} // t: sunlight, a black body at 5800 K, shifted the same way
+  {vec3 l=vec3(619.0,653.0,687.0),t=vec3(54.0143,43.6533,36.0000)/(exp(2480.7/(l*d))-1.);n+=dot(t,vec3(0.1077,0.0277,0.0045));o+=mat3(0.5550,-0.0132,-0.0118,0.1933,-0.0185,-0.0023,0.0224,-0.0004,-0.0005)*(rho(l*d,a,ir,uv,d)*t);} // t: sunlight, a black body at 5800 K, shifted the same way
+  o/=n;float y=dot(o,vec3(.2126,.7152,.0722)),lo=min(o.r,min(o.g,o.b));return lo<0.?mix(vec3(y),o,y/max(y-lo,1e-5)):o; // the purest colours are more vivid than a screen can show
 }
 vec3 observe(vec3 c,vec3 k){
   float D=uG*(1.+dot(uB,k)),u2=dot(vVel,vVel)/(uC*uC);
   if(u2>0.)D*=sqrt(1.-u2)/(1.+dot(vVel,k)/uC);
-  float d=pow(D,D<1.?uDopR:uDop);
-  vec3 o=vec3(S(c,620.*d),S(c,540.*d),S(c,450.*d));
-  vec3 a=vec3(4.,4.594,5.51),g=(exp(a)-1.)/(exp(a/max(d,uChr>1.?.47:0.))-1.); // sunlight as a shifted 5800 K black body
-  g=pow(g/dot(g,vec3(.3,.5,.2)),vec3(d>1.?1.+(uChr-1.)*2.:1.+(uChr-1.)*1.5));o=mix(vec3(dot(o,vec3(.3,.5,.2))),o,mix(1.,.55,min(abs(log(d))*1.6,1.)));return o*g/dot(g,mix(vec3(.35,.5,.15),d>1.?vec3(.2,.4,.4):vec3(.75,.25,0.),clamp((uChr-1.)*abs(log(d))*3.,0.,1.)))*pow(D,uBeam*4.)*uExp;
+  return shift(c,mix(1.,D,uDop))*pow(D,uBeam*4.)*uExp;
 }
 vec3 film(vec3 x){x*=.62;x=(x*(2.51*x+.03))/(x*(2.43*x+.59)+.14);return pow(clamp(x,0.,1.),vec3(1./2.2));}
 float sun(vec3 p,vec3 n,float r){
@@ -509,7 +521,7 @@ void main(){
   gl_FragColor=vec4(1.);return;
 #endif
   vec3 k=normalize(vR),P=vP,N=normalize(vN),V=-normalize(vL),c;gP=P;float R=length(vR);
-  gE=vec3(0);gM=0.;gS=1.;gO=vO;gH=1.;gR=.7;gA=vC;gN=N;
+  gE=vec3(0);gI=1.15;gW=.18;gM=0.;gS=1.;gO=vO;gH=1.;gR=.7;gA=vC;gN=N;
 #ifdef CLK
   {vec2 p=vU.xy;px=length(fwidth(p))*.7+.0008;float r=length(p);if(r>1.)discard;float a=atan(p.x,p.y),e=max(vT-uCol.x,0.),lf=1.-clamp(e/uCol.y,0.,1.),A=mod(a,6.28318)/6.28318;
    gA=vec3(.86,.82,.72);if(r>.62&&r<.84)gA=A<lf?(lf>.35?vec3(.05,.42,.38):vec3(.8,.12,.06)):vec3(.6,.57,.5);
@@ -533,7 +545,13 @@ void main(){
   vec4 ao=texture2D(uAO,(w+vec2(0.,136.))/vec2(720.,640.)+.5);gO=ao.r;vec2 gd=(ao.ba-127./255.)*2.;
   if(B(w+vec2(0.,136.),vec2(357.,317.))>0.){gO=1.;gd=vec2(HT(w+vec2(.7,0.))-HT(w-vec2(.7,0.)),HT(w+vec2(0.,.7))-HT(w-vec2(0.,.7)))/1.4;}
 #endif
-  ground(w,R);N=normalize(vec3(gN.x-gd.x*gN.y,gN.y,gN.z-gd.y*gN.y));
+  ground(w,R);
+#ifdef SEA
+  gI=.12;gW=.9;
+#else
+  {float v=clamp((gA.g/max(max(gA.r,gA.b),1e-4)-.95)*5.,0.,1.);gI=mix(gI,3.4,v);gW=mix(gW,.7,v);} // grass
+#endif
+  N=normalize(vec3(gN.x-gd.x*gN.y,gN.y,gN.z-gd.y*gN.y));
   c=shade(N,V,sun(P,vec3(0,1,0),.22));
   vec2 L=w-vec2(0.,176.);float ld=length(L);         // lighthouse beams, wound into a spiral by slow light
   float bm=pow(abs(cos(atan(L.y,L.x)-(vT-ld/uC*uLag)*1.05)),14.)*exp(-ld/190.);
@@ -552,7 +570,7 @@ void main(){
 #ifdef LEAF
   if(vU.w<1.5){vec4 t=texture2D(uMapC,vU.xy,-.6);if(t.a<.42)discard;gA=lin(t.rgb)*vC*1.25;}
   else{if(abs(fract(vU.x*16.)-.5)>.36*(1.-abs(vU.y-.5)*1.2))discard;gA=vC*(.8+.4*h1(floor(vU.xy*16.)));}
-  gR=.55;gS=.6;sr=.45;N=normalize(vN);
+  gR=.55;gS=.6;sr=.45;N=normalize(vN);gI=4.2;gW=.8;
 #endif
 #ifdef BARK
   gA=lin(texture2D(uMapC,vU.xy*vec2(.5,.35)).rgb)*vC;gR=.95;gS=.3;
@@ -574,7 +592,7 @@ void main(){
    else if(st>9.5&&st<10.5){float b=abs(fract(vU.x*7.)-.5);if(vU.y>.06&&vU.y<.93&&b>.09)discard;gR=.42;gS=1.;}      // iron railing
    else if(st>10.5&&st<11.5){if(vU.y>.12&&abs(fract(vU.x*2.)-.5)<.27*(1.-abs(vU.y-.5)*.9))discard;gA=vC*mix(.7,1.1,fb(vU.xy*4.));gR=.9;} // balusters
    else if(st>12.5&&st<13.5){vec3 n=texture2D(uMapN,P.xz*.23+uT*.03).xyz-.5;N=normalize(vec3(n.x*.8,1.,n.y*.8));float ca=pow(ns(P.xz*2.3+uT*.5)*ns(P.xz*3.1-uT*.4+5.),1.2);gA=vC*(.7+ca);gR=.08;gS=1.;gE=vec3(.05,.42,.52)*(.45+1.8*ca)*uN*on(vT);} // pool
-   else if(st>11.5&&st<12.5){vec2 q=abs(N.y)>.7?P.xz:abs(N.x)>.5?P.zy:P.xy;float n=ns(q*9.),n2=ns(q*23.);gA=vC*(.45+.75*n)*(.6+.8*n2);N=normalize(N+vec3(n-.5,n2-.5,.5-n)*1.3);gR=.8;gS=.5;} // clipped hedge
+   else if(st>11.5&&st<12.5){vec2 q=abs(N.y)>.7?P.xz:abs(N.x)>.5?P.zy:P.xy;float n=ns(q*9.),n2=ns(q*23.);gI=3.5;gW=.8;gA=vC*(.45+.75*n)*(.6+.8*n2);N=normalize(N+vec3(n-.5,n2-.5,.5-n)*1.3);gR=.8;gS=.5;} // clipped hedge
    else gR=.75;}
 #endif
 #ifdef DECK
@@ -669,7 +687,7 @@ tex('grC','grass_c.jpg');tex('bark','bark.jpg');tex('leaf','leaf.webp',{clamp:1}
 const SMS=min(phone?4096:5120,ren.capabilities.maxTextureSize);
 const smap=new THREE.WebGLRenderTarget(SMS,SMS,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,format:THREE.RedFormat});smap.depthTexture=new THREE.DepthTexture(SMS,SMS);smap.depthTexture.minFilter=smap.depthTexture.magFilter=THREE.NearestFilter;
 const mirT=new THREE.WebGLRenderTarget(phone?320:512,phone?240:384);
-const G={uP:V(v3(0,1.6,0)),uQ:V(new THREE.Vector2()),uB:V(v3(0,0,0)),uG:V(1),uC:V(10),uT:V(0),uWarp:V(1),uDop:V(.3),uDopR:V(.8),uChr:V(1),uBeam:V(.16),uExp:V(1),uLag:V(1),uRot:V(new THREE.Matrix3()),uSky:V(TX.sky),uSh:V(smap.depthTexture),uAO:V(null),uKind:V(null),uN:V(0),uOn:V(1e9),uOff_:V(1e9),
+const G={uP:V(v3(0,1.6,0)),uQ:V(new THREE.Vector2()),uB:V(v3(0,0,0)),uG:V(1),uC:V(10),uT:V(0),uWarp:V(1),uDop:V(1),uBeam:V(.16),uExp:V(1),uLag:V(1),uRot:V(new THREE.Matrix3()),uSky:V(TX.sky),uSh:V(smap.depthTexture),uAO:V(null),uKind:V(null),uN:V(0),uOn:V(1e9),uOff_:V(1e9),
  uLow:V(0),uSpin:V(0),uSeg:V([0,1,2,3,4,5].map(()=>new THREE.Vector4(0,0,0,0))),uTgt:V(v3(0,0,0))};
 const mat=(def,own={},o={})=>new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:FS,defines:def,side:THREE.DoubleSide,extensions:{derivatives:true,shaderTextureLOD:true},uniforms:{...G,uVel:V(v3(0,0,0)),uOff:V(v3(0,0,0)),uShrink:V(1),uMapC:V(TX.wallC),uMapN:V(TX.wallN),uCol:V(v3(1,1,1)),uSoft:V(0),uDash:V(null),uMir:V(null),uPavC:V(null),uPavN:V(null),uGrC:V(null),uWat:V(null),...own},...o});
 
@@ -1321,7 +1339,7 @@ const idle=()=>{fw=bk=sx=0;keys={};$('fwd').classList.remove('on');$('rev').clas
 function start(mode,on){opened();SND.open();if(!on)Object.assign(S,{lv:1,tips:0,n:0,aT:0,atau:0,top:0,seen:{}});S.phi=0;setC(mode=='shift'?slowC(S.lv):base);$('two').classList.remove('on');const nt=mode=='shift'&&S.lv%2==0?1:0;$('tn').checked=!!nt;
   Object.assign(S,{k:0,fin:0,next:0,nt,nv:0,lit:0,uOn:1e9,uOf:1e9,mode,paused:false,x:0,z:-26,y:HT(0,-26),low:false,bar:0,stuck:0,sq:0,rec:0,spin:0,kx:0,kz:0,gT:0,dv:0,dw:0,jx:0,jw:0,h:PI,phi:0,T:20,tau:20,steer:0,lost:0,tgt:null,hit:0});idle();
   for(const k of['menu','over','pause'])$(k).hidden=true;$('hud').hidden=false;$('order').style.visibility=mode=='shift'?'visible':'hidden';who.show(false);
-  if(mode=='shift'){order(1);S.h=lead()}tally();note(mode=='shift'?(S.lv>1?`Shift ${S.lv}. Light now moves at ${C} metres a second.${nt?' Night is falling.':''}`:'Follow the pink line to the balloons.'):'Try Forward for blue, then Back for red. Pause to change the speed of light.',5000)}
+  if(mode=='shift'){order(1);S.h=lead()}tally();note(mode=='shift'?(S.lv>1?`Shift ${S.lv}. Light now moves at ${C} metres a second.${nt?' Night is falling.':''}`:'Follow the pink line to the balloons.'):'Ride forward, then back, and watch the colours slide. Pause to change the speed of light.',5000)}
 function sheet(){$('oa').textContent=fmt(S.atau+S.tau-20);$('ob').textContent=fmt(S.aT+S.T-20);S.mode='over';S.tgt=null;who.show(false);$('hud').hidden=true;$('pause').hidden=true;$('over').hidden=false}
 function end(){const f=S.mode=='free';$('ot').textContent=f?'Nice ride':S.lv>1?`You reached shift ${S.lv}`:'Shift over';
   const b=+(store.get('lg-best')||0),nb=!f&&S.tips>b;if(nb)store.set('lg-best',S.tips);
@@ -1386,7 +1404,7 @@ function step(dt){
   if(go&&S.stuck==go){S.stT+=dt;if(S.stT>.12&&!S.told){S.told=1;S.shake=max(S.shake,.35);SND.bump(.12);note(go>0?'The wall is in the way. Turn the front wheel first, or back up.':'Something is behind you. Turn the front wheel first, or go forward.',3000)}}else{S.stT=0;if(!S.stuck)S.told=0}
   S.tau+=dt;S.T+=g*dt;S.off=(S.off+TB*C*g*dt)%(TS*1000);S.top=max(S.top,abs(tanh(S.phi)));S.hit-=dt;S.shake*=Math.exp(-dt*6);
   if(!auto){const w=g*dt*.17;S.nv+=clamp(S.nt-S.nv,-w,w);
-    if(S.nt&&!S.lit&&S.nv>.62){S.lit=1;S.uOn=S.T;S.uOf=1e9;note('The lamps have come on, all at once. Their light reaches you street by street.',5200)}
+    if(S.nt&&!S.lit&&S.nv>.62){S.lit=1;S.uOn=S.T;S.uOf=1e9}
     else if(!S.nt&&S.lit&&S.nv<.4){S.lit=0;S.uOf=S.T}}
   const gu=1/sqrt(1-TB*TB);
   for(const t of trams){t.x=t.s*(((S.off%TS)+(t.k-3)*TS)-150);t.u.uOff.value.set(t.x,t.y+.02,t.z);t.u.uVel.value.set(t.s*TB*C,0,0);t.u.uShrink.value=1/gu;t.o.visible=t.f.visible=t.x*t.s<900&&t.x*t.s>-360;
@@ -1397,8 +1415,8 @@ function step(dt){
       if(d<170){SND.shot('trambell',{v:.9,rate:1.45,x:clamp(S.x,VA,VB),z:VZ,ref:40});if(!S.low&&d<130&&abs(S.phi)<1.2&&(d<12||(dx*sin(S.rh)-dz*cos(S.rh))/d>.35)&&sees(clamp(S.x,VA+20,VB-20),VZ,VY+3))once('ex','The express on the viaduct rides at 90% of light speed. It seems to leap at you, then crawl away. The map shows a lookout.',6500)}}}
   if(auto)return;
   const b=tanh(S.phi);
-  if(b>.5)once('a','Blue ahead, red in the mirrors. Your watch ticks as normal, but the town clock is pulling ahead.');
-  if(b<-.45)once('r','Riding backward stretches the light ahead toward red. The mirrors turn blue.',4600);
+  if(b>.5)once('a','Colours slide toward blue ahead and toward red in the mirrors. Your watch ticks as normal, but the town clock is pulling ahead.');
+  if(b<-.45)once('r','Riding backward slides the colours ahead toward red, and toward blue in the mirrors.',4600);
   if(b>.85&&S.seen.a)once('b','The town bunches up ahead, because light from beside you now seems to arrive from in front.',4600);
   if(S.fin>0&&(S.fin-=dt)<=0)return shiftDone();
   if(S.mode=='shift'&&S.tgt){S.melt-=dt;S.pat-=g*dt;
@@ -1430,19 +1448,18 @@ function move(d){const ox=S.x,oz=S.z,fx=sin(S.h),fz=-cos(S.h),D=sign(d);if(!d)re
     S.drag+=.02*abs(d)*max(0,-c);if(c<-.12&&sp>2.5)SND.scrape(min(1,sp/20))}}
   S.y=surf(S.x,S.z,S.y);return true}
 
-/* ---------- the opening: slow light over the town at night, then a ride close to its speed ---------- */
+/* ---------- the opening: light slows down, then a ride close to its speed ---------- */
 const IN={on:0,t:0,phi:0,yaw:0,up:0,pitch:0,part:0,cap:'',T0:0,tau0:0};
-function opening(){menu();Object.assign(IN,{on:1,t:0,phi:0,yaw:0,up:30,pitch:-.27,part:1,cap:''});Object.assign(S,{x:0,z:-30,h:0,nv:1,uOn:1e9,uOf:1e9});S.y=surf(0,-30,0);$('menu').hidden=true;$('open').hidden=false;$('oc').textContent='';$('oc').style.opacity=0;$('ob0').style.opacity=1;$('on').style.opacity=1;$('ok').style.opacity=0;$('oh').classList.remove('on')}
+function opening(){menu();Object.assign(IN,{on:1,t:0,phi:0,yaw:0,up:30,pitch:-.27,part:1,cap:''});Object.assign(S,{x:0,z:-30,h:0,nv:0,uOn:1e9,uOf:1e9});S.y=surf(0,-30,0);$('menu').hidden=true;$('open').hidden=false;$('oc').textContent='';$('oc').style.opacity=0;$('ob0').style.opacity=1;$('on').style.opacity=1;$('ok').style.opacity=0;$('oh').classList.remove('on')}
 function opened(){if(!IN.on)return;Object.assign(IN,{on:0,phi:0,yaw:0,up:0,pitch:0});$('open').hidden=true;S.bar=S.steer=0;menu()}
 function caption(t){if(IN.cap==t)return;IN.cap=t;const e=$('oc');e.style.opacity=0;clearTimeout(caption.t);caption.t=setTimeout(()=>{e.textContent=t;e.style.opacity=t?1:0},e.textContent?300:0)}
-function openTick(dt){const t=IN.t+=dt,A=9.2,u=t-A,dark=max(1-smooth(0,.9,t),smooth(A-.35,A,t)*(1-smooth(0,.5,u)),0);$('ob0').style.opacity=dark.toFixed(3);
-  if(u<0){ // from real light speed down to a bicycle's, and then the lamps
-    const k=smooth(.5,2.8,t),v=k<1?Math.pow(10,8.476820703*(1-k)+k):10;$('ov').textContent=round(v).toLocaleString('en-US')+' m/s';IN.up=30-.5*t;S.z=-30-1.2*t;S.x=0;S.T+=dt*1.6;
-    caption(t<1?'':t<3.3?'Imagine light slowed to the pace of a bicycle.':'Switch on every lamp at once, and you would watch the light cross the town.');if(t>3.2&&S.uOn>1e8)S.uOn=S.T}
+function openTick(dt){const t=IN.t+=dt,A=5,u=t-A,dark=max(1-smooth(0,.9,t),smooth(A-.35,A,t)*(1-smooth(0,.5,u)),0);$('ob0').style.opacity=dark.toFixed(3);
+  if(u<0){ // from real light speed down to a bicycle's
+    const k=smooth(.6,3.4,t),v=k<1?Math.pow(10,8.476820703*(1-k)+k):10;$('ov').textContent=round(v).toLocaleString('en-US')+' m/s';IN.up=30-.5*t;S.z=-30-1.2*t;S.x=0;caption(t<.8?'':'Imagine light slowed to the pace of a bicycle.')}
   else{if(IN.part==1){IN.part=2;IN.up=IN.pitch=0;Object.assign(S,{x:0,z:-14,h:0,nv:0,uOn:1e9});S.y=surf(0,-14,0);S.sl=0;IN.T0=S.T;IN.tau0=S.tau;$('on').style.opacity=0;$('ok').style.opacity=1}
-    IN.phi=1.75*smooth(.3,4.6,u);IN.yaw=PI*smooth(4.9,6.5,u);
+    IN.phi=1.15*smooth(.3,4.6,u);IN.yaw=PI*smooth(4.9,6.5,u);
     const a=S.tau-IN.tau0,b=S.T-IN.T0,c=$('oq').getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,480,240);c.translate(0,-40);dial(120,a,'you','#c21b46',c);dial(360,b,'town','#0d6d73',c);$('o1').textContent=a.toFixed(1)+' s';$('o2').textContent=b.toFixed(1)+' s';
-    caption(u<4.7?'Ride close to its speed. The town ahead squeezes in and turns blue.':u<7.4?'Look back, and it fades to red.':u<10?'And less time passes for you than for the town.':'');
+    caption(u<4.7?'Ride close to its speed. The town ahead squeezes in, and its colours slide toward blue.':u<7.4?'Look back, and they slide toward red.':u<10?'And less time passes for you than for the town.':'');
     if(u>10.1){$('ok').style.opacity=0;$('oh').classList.add('on')}if(u>12.9)opened()}}
 $('open').onclick=opened;$('again0').onclick=opening;addEventListener('keydown',e=>{if(IN.on&&(e.code=='Escape'||e.code=='Enter'||e.code=='Space')){e.preventDefault();opened()}});
 
@@ -1459,13 +1476,13 @@ const expo=(g,b)=>Math.pow(g*(1+b),-G.uBeam.value*(b<0?2.9:2.2))*(1+S.nv*(b<0?-2
 function draw(){
   const b=tanh(S.phi),g=cosh(S.phi),f=$('tf').checked,sh=sin(S.h),ch=cos(S.h),play=!$('hud').hidden,on=$('td').checked;frame++;
   const rd=wd(S.x,S.z,S.h),rk=hypot(...rd),rs=rd[0]/rk,rc=-rd[1]/rk,rh=S.rh=Math.atan2(rs,rc),pt=Math.atan(S.sl);const dv=calm?S.dv*.35:S.dv;const la=rh+IN.yaw,ls=sin(la),lc=cos(la),lb=b*cos(IN.yaw);G.uP.value.set(S.x+sh*dv*1.5,S.y+1.6+IN.up-dv*.7,S.z-ch*dv*1.5);G.uQ.value.set(...wx(G.uP.value.x,G.uP.value.z));G.uB.value.set(rs*b*cos(pt),b*sin(pt),-rc*b*cos(pt));G.uLow.value=S.low?1:0;G.uSpin.value=(S.roll/.31*4)%1000;G.uG.value=g;G.uC.value=C;G.uT.value=S.T;G.uN.value=S.nv*S.nv*(3-2*S.nv);G.uOn.value=S.uOn;G.uOff_.value=S.uOf;G.uRot.value.set(ch,0,-sh,0,1,0,sh,0,ch);
-  G.uWarp.value=$('tw').checked?1:0;G.uDop.value=on?(f?1:.4):0;G.uDopR.value=on?(f?1:.85):0;G.uChr.value=f?1:2.5;G.uBeam.value=$('tb').checked?(f?.7:.17):0;G.uLag.value=$('tl').checked?1:0;
+  G.uWarp.value=$('tw').checked?1:0;G.uDop.value=on?1:0;G.uBeam.value=$('tb').checked?(f?.7:.17):0;G.uLag.value=$('tl').checked?1:0;
   S.lean+=((play?S.steer:0)*.07*min(1,abs(spd())/8)-S.lean)*.15;
   const r=route();for(let i=0;i<6;i++){const s=G.uSeg.value[i];r[i+1]?s.set(...r[i],...r[i+1]):s.set(0,0,0,0)}
   S.tgt?G.uTgt.value.set(S.tgt.x,1,S.tgt.z):G.uTgt.value.set(0,0,0);
   if(play&&(frame%(slow&&phone||slow>1?2:1)==0||frame<4)){ // the view behind, for the mirrors
     rear.rotation.set(-.03-pt,-rh+PI,0,'YXZ');rear.updateMatrixWorld();G.uExp.value=expo(g,-b);cull(-rs,rc,.8,1);ren.setRenderTarget(mirT);ren.clear();ren.render(scene,rear);ren.setRenderTarget(null)}
-  cam.rotation.set((W<H?(play?-.13:-.24):-.05)+pt*.85*cos(IN.yaw)+IN.pitch-dv*.55+S.shake*.03*sin(S.tau*50),-la,-S.lean,'YXZ');cam.updateMatrixWorld();G.uExp.value=expo(g,lb)*(IN.up?1.9:1);
+  cam.rotation.set((W<H?(play?-.13:-.24):-.05)+pt*.85*cos(IN.yaw)+IN.pitch-dv*.55+S.shake*.03*sin(S.tau*50),-la,-S.lean,'YXZ');cam.updateMatrixWorld();G.uExp.value=expo(g,lb);
   cull(ls,-lc,IN.up?1.5:Math.atan(hypot(1,cam.aspect)*Math.tan(cam.fov*PI/360))+.3);
   ren.autoClear=true;ren.render(scene,cam);
   if(!play)return;
