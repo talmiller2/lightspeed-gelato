@@ -1,4 +1,4 @@
-# Lightspeed gelato
+# Relativistic Gelato
 
 Deliver ice cream by scooter in a seaside town where light only travels at ten metres a second.
 
