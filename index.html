@@ -132,8 +132,7 @@ input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--rasp)}
   <label class="tg"><input type="checkbox" id="tw" checked><span>Warped view<small>Streets bend and bunch up ahead of you</small></span></label>
   <label class="tg"><input type="checkbox" id="td" checked><span>Colour shift<small>Blue where you are heading, red where you came from</small></span></label>
   <label class="tg"><input type="checkbox" id="tb" checked><span>Headlight effect<small>Brighter where you are heading, darker behind</small></span></label>
-  <label class="tg"><input type="checkbox" id="tl" checked><span>Delayed light<small>Trams appear where they used to be</small></span></label>
-  <label class="tg"><input type="checkbox" id="tg" checked><span>Tram ghosts<small>Shows where a late-looking tram really is now</small></span></label>
+  <label class="tg"><input type="checkbox" id="tl" checked><span>Delayed light<small>You see things as they were, not as they are</small></span></label>
   <label class="tg"><input type="checkbox" id="tf"><span>Full-strength physics<small>Real colours and glare, hard to see through</small></span></label>
   <div class="row"><button class="go" id="res">Resume</button><button class="alt" id="quit">End ride</button></div>
 </div></div>
@@ -470,10 +469,6 @@ void main(){
    float t=(fract(A*12.+.5)-.5)/12.*6.28318*r;gA=mix(gA,vec3(.02),F(B(vec2(t,r-.5),vec2(.022,.07))));float h=e/60.*6.28318;vec2 q=vec2(p.x*cos(h)-p.y*sin(h),p.x*sin(h)+p.y*cos(h));
    gA=mix(gA,vec3(.55,.02,.1),F(B(q-vec2(0.,.25),vec2(.045,.42))));gA=mix(gA,vec3(.02),F(r-.09));gA=mix(gA,vec3(.45,.02,.12),F(.88-r));
    c=gA*1.25;gl_FragColor=vec4(film(observe(c,k)),1.);return;}
-#endif
-#ifdef GHOST
-  {if(P.x<uTgt.x||P.x>uTgt.y)discard;if(dot(N,V)<0.)N=-N;float rim=pow(1.-max(dot(N,V),0.),1.6),b=smoothstep(.42,.5,abs(fract(P.y*2.2-uT*.8)-.5));
-   gl_FragColor=vec4(mix(vec3(.25,.95,1.),vec3(.9,1.,1.),rim),uSoft*(.20+.55*rim+.14*b));return;} // where the tram really is now: a marker, not light
 #endif
 #ifdef FLAT
   gl_FragColor=vec4(0.,0.,.01,.5*(1.-.7*uN)*sun(vec3(P.x,.0,P.z),vec3(0,1,0),.1));return;
@@ -1036,7 +1031,7 @@ const TL=11,TS=104,TB=.55,trams=[],flat=o=>({transparent:true,depthWrite:false,p
  t.patch(26,m,(s,q)=>{const p=full[round(q*m)];return[(s-.5)*w,p[1],p[0]]},(s,q)=>{const p=full[round(q*m)];return[0,p[3],p[2]]},cr,(s,q)=>{const p=full[round(q*m)];return[(s-.5)*w,p[1],1]},1);
  for(const e of[-1,1])t.patch(12,12,(s,q)=>{const z=(s-.5)*2,y=.42+q*2.58,k=y>2.58?sqrt(max(0,1-((y-2.58)/.42)**2)):1;return[e*(w/2+.42*(1-z*z)*(1-.35*max(0,(y-1.4)/1.6)**2)),y,z*(.77+.45*k)]},(s,q)=>{const v=v3(1,.12+.5*max(0,q-.75)*3,(s-.5)*1.5).normalize();return[e*v.x,v.y,v.z]},cr,(s,q)=>[(s-.5)*2.44,.42+q*2.58,1],2);
  for(const x of[-3.4,-1.9,1.9,3.4])for(const z of[-.75,.75])t.tube([[x,.33,z-.06],[x,.33,z+.06]],.33,hex(0x3a3634),0,14);t.box(0,.16,0,w*.8,.3,1.7,hex(0x1d1b1b),3);t.box(0,3,0,4.5,.16,1.3,cr,3);t.tube([[-.4,3.15,0],[1.6,4.9,0]],.035,hex(0x2a2a2a),0,6);
- const g=t.geo();for(const[z,s,y,xa,xb]of[[48,1,0,-EX-1,EX+1],[VZ,-1,VY,VA,VB]])for(let k=y?2:0;k<(y?11:13);k++){const m=mat({TRAM:1},{uTgt:V(v3(xa,xb,0))}),o=new THREE.Mesh(g,m),f=new THREE.Mesh(g,mat({FLAT:1},{uVel:m.uniforms.uVel,uOff:m.uniforms.uOff,uShrink:m.uniforms.uShrink},flat()));o.frustumCulled=f.frustumCulled=false;o.renderOrder=2;f.renderOrder=8;const gm=mat({GHOST:1},{uTgt:m.uniforms.uTgt,uOff:m.uniforms.uOff,uShrink:m.uniforms.uShrink},{transparent:true,depthWrite:false}),gh=new THREE.Mesh(g,gm);gh.frustumCulled=false;gh.renderOrder=10;gh.visible=false;scene.add(o,f,gh);trams.push({z,s,y,xa,xb,k,x:0,u:m.uniforms,o,f,gh,gu:gm.uniforms,log:[]})}}
+ const g=t.geo();for(const[z,s,y,xa,xb]of[[48,1,0,-EX-1,EX+1],[VZ,-1,VY,VA,VB]])for(let k=y?2:0;k<(y?11:13);k++){const m=mat({TRAM:1},{uTgt:V(v3(xa,xb,0))}),o=new THREE.Mesh(g,m),f=new THREE.Mesh(g,mat({FLAT:1},{uVel:m.uniforms.uVel,uOff:m.uniforms.uOff,uShrink:m.uniforms.uShrink},flat()));o.frustumCulled=f.frustumCulled=false;o.renderOrder=2;f.renderOrder=8;scene.add(o,f);trams.push({z,s,y,xa,xb,k,x:0,u:m.uniforms,o,f})}}
 
 /* the customer, and the balloons that mark them */
 const FLAV=[['Strawberry gelato',0xe8829a,'g'],['Pistachio gelato',0xb3bd78,'g'],['Blueberry gelato',0x8d7fb8,'g'],['Apricot gelato',0xf0a562,'g'],['Lemon sorbet',0xf4e27a,'s'],['Raspberry sorbet',0xd8385e,'s'],['Chocolate semifreddo',0x7a4a30,'f'],['Hazelnut semifreddo',0xc49a6c,'f']],
@@ -1241,7 +1236,7 @@ const idle=()=>{fw=bk=sx=0;keys={};$('fwd').classList.remove('on');$('rev').clas
 function start(mode,on){SND.open();if(!on)Object.assign(S,{lv:1,tips:0,n:0,aT:0,atau:0,top:0,seen:{}});S.phi=0;setC(mode=='shift'?slowC(S.lv):base);$('two').classList.remove('on');const nt=mode=='shift'&&S.lv%2==0?1:0;$('tn').checked=!!nt;
   Object.assign(S,{k:0,fin:0,next:0,nt,nv:0,lit:0,uOn:1e9,uOf:1e9,mode,paused:false,x:0,z:-26,y:HT(0,-26),low:false,bar:0,stuck:0,sq:0,rec:0,spin:0,kx:0,kz:0,gT:0,dv:0,dw:0,jx:0,jw:0,h:PI,phi:0,T:20,tau:20,steer:0,lost:0,tgt:null,hit:0});idle();
   for(const k of['menu','over','pause'])$(k).hidden=true;$('hud').hidden=false;$('order').style.visibility=mode=='shift'?'visible':'hidden';who.show(false);
-  for(const t of trams)t.log=[];if(mode=='shift'){order(1);S.h=lead()}tally();note(mode=='shift'?(S.lv>1?`Shift ${S.lv}. Light now moves at ${C} metres a second.${nt?' Night is falling.':''}`:'Follow the pink line to the balloons.'):'Try Forward for blue, then Back for red. Pause to change the speed of light.',5000)}
+  if(mode=='shift'){order(1);S.h=lead()}tally();note(mode=='shift'?(S.lv>1?`Shift ${S.lv}. Light now moves at ${C} metres a second.${nt?' Night is falling.':''}`:'Follow the pink line to the balloons.'):'Try Forward for blue, then Back for red. Pause to change the speed of light.',5000)}
 function sheet(){$('oa').textContent=fmt(S.atau+S.tau-20);$('ob').textContent=fmt(S.aT+S.T-20);S.mode='over';S.tgt=null;who.show(false);$('hud').hidden=true;$('pause').hidden=true;$('over').hidden=false}
 function end(){const f=S.mode=='free';$('ot').textContent=f?'Nice ride':S.lv>1?`You reached shift ${S.lv}`:'Shift over';
   const b=+(store.get('lg-best')||0),nb=!f&&S.tips>b;if(nb)store.set('lg-best',S.tips);
@@ -1268,12 +1263,6 @@ for(const[id,k]of[['va','all'],['ve','eng']]){$(id).value=round(SND.vol[k]*100);
 document.addEventListener('click',e=>{if(e.target.closest('.sheet button,.tg')){SND.open();SND.click()}});
 $('cs').oninput=e=>{const v=+e.target.value;base=S.mode=='shift'?v/SLOW[min(S.lv,SLOW.length)-1]:v;setC(v)};$('tn').onchange=e=>{S.nt=e.target.checked?1:0};
 
-/* where a tram appears from here: the spot it was at when the light now reaching you left it */
-function tramSeen(t){const dx=t.x-S.x,q=(t.z-S.z)**2+((t.y||0)+1.6-S.y-1.6)**2,u=t.s*TB*C,k=C*C-u*u,s=(dx*u-sqrt((dx*u)**2+k*(dx*dx+q)))/k;return{x:t.x+u*s,real:sqrt(dx*dx+q),look:hypot(dx+u*s,sqrt(q)),lag:abs(u*s)}}
-const clearTo=(x,z)=>{const L=hypot(x-S.x,z-S.z),n=Math.ceil(L/2);for(let i=1;i<n;i++){const u=i/n;if(hAt(S.x+(x-S.x)*u,S.z+(z-S.z)*u)>S.y+2.2)return false}return true}; // could you see that spot from here, past the houses?
-/* the moment in the last few seconds when it fooled you most */
-function tramNote(t){const now=S.tau,w=$('tl').checked?t.log.filter(e=>now-e[0]>.35&&e[1]-e[2]>4).sort((a,b)=>(b[1]-b[2])-(a[1]-a[2]))[0]:null;t.log=[];if(!w)return'You ran into the tram.';
-  const a=now-w[0];return`Tram! ${a<.75?'Half a second':a<1.5?'One second':round(a)+' seconds'} ago it looked ${round(w[1])} m away. It was really ${round(w[2])} m away.`}
 /* ---------- step: dt is the rider's own (proper) time ---------- */
 function step(dt){
   const auto=auto_=S.mode=='menu'||S.mode=='over';
@@ -1311,11 +1300,8 @@ function step(dt){
     if(S.nt&&!S.lit&&S.nv>.62){S.lit=1;S.uOn=S.T;S.uOf=1e9;note('The lamps have come on, all at once. Their light reaches you street by street.',5200)}
     else if(!S.nt&&S.lit&&S.nv<.4){S.lit=0;S.uOf=S.T}}
   const gu=1/sqrt(1-TB*TB);
-  for(const t of trams){t.x=t.s*(((S.off%TS)+(t.k-3)*TS)-150);t.u.uOff.value.set(t.x,t.y+.02,t.z);t.u.uVel.value.set(t.s*TB*C,0,0);t.u.uShrink.value=1/gu;t.o.visible=t.f.visible=t.x*t.s<900&&t.x*t.s>-360;t.gh.visible=false;
-    if(!auto&&t.x>t.xa-5&&t.x<t.xb+5&&abs(t.x-S.x)<130&&abs(t.z-S.z)<110){const e=tramSeen(t),w=smooth(2,7,e.lag)*smooth(130,90,e.real);if($('tl').checked&&$('tg').checked&&w>.02){t.gh.visible=true;t.gu.uSoft.value=w;
-        if(!t.y&&w>.6&&e.real<60&&((t.x-S.x)*sin(S.h)-(t.z-S.z)*cos(S.h))/e.real>.6)once('gh','You see the solid tram late. The pale ghost shows where it really is now.',5200)}
-      if(!t.y){const dx=e.x-S.x,dz=t.z-S.z;if((dx*sin(S.h)-dz*cos(S.h))/e.look>.45&&clearTo(e.x,t.z))t.log.push([S.tau,e.look,e.real]);while(t.log.length&&S.tau-t.log[0][0]>2.6)t.log.shift()}}else if(t.log.length)t.log=[];
-    if(!auto&&S.hit<0&&!t.y&&abs(t.x)<EX&&!S.low&&abs(S.z-t.z)<1.9&&abs(S.x-t.x)<TL/2/gu+.7){S.hit=2.5;S.p0=S.phi;S.p1=-sign(S.phi)*min(abs(S.phi),2/C);S.sq=S.sq0=.24;S.hd=sign(S.phi)||1;S.rec=.5;S.shake=.7;S.dw+=1.1;S.spin=(S.z>t.z?1:-1)*t.s*2.6;S.kx=t.s*7;buzz(60);S.melt-=S.meltT*.2;SND.crash();S.kz=(S.z>t.z?1:-1)*8;note(tramNote(t),5200)}}
+  for(const t of trams){t.x=t.s*(((S.off%TS)+(t.k-3)*TS)-150);t.u.uOff.value.set(t.x,t.y+.02,t.z);t.u.uVel.value.set(t.s*TB*C,0,0);t.u.uShrink.value=1/gu;t.o.visible=t.f.visible=t.x*t.s<900&&t.x*t.s>-360;
+    if(!auto&&S.hit<0&&!t.y&&abs(t.x)<EX&&!S.low&&abs(S.z-t.z)<1.9&&abs(S.x-t.x)<TL/2/gu+.7){S.hit=2.5;S.p0=S.phi;S.p1=-sign(S.phi)*min(abs(S.phi),2/C);S.sq=S.sq0=.24;S.hd=sign(S.phi)||1;S.rec=.5;S.shake=.7;S.dw+=1.1;S.spin=(S.z>t.z?1:-1)*t.s*2.6;S.kx=t.s*7;buzz(60);S.melt-=S.meltT*.2;SND.crash();S.kz=(S.z>t.z?1:-1)*8;note('You ran into the tram.')}}
   if(auto)return;
   const b=tanh(S.phi);
   if(b>.5)once('a','Blue ahead, red in the mirrors. Your watch ticks as normal, but the town clock is pulling ahead.');
