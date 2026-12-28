@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Lightspeed gelato</title>
+<title>Relativistic Gelato</title>
 <meta name="description" content="Deliver ice cream by scooter in a seaside town where light only travels at ten metres a second.">
-<meta property="og:title" content="Lightspeed gelato">
+<meta property="og:title" content="Relativistic Gelato">
 <meta property="og:description" content="Deliver ice cream by scooter in a seaside town where light only travels at ten metres a second.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://talmiller2.github.io/lightspeed-gelato/">
@@ -75,6 +75,18 @@ input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--rasp)}
 .tg{display:flex;align-items:center;gap:12px;min-height:46px;border-top:1px solid #ffffff22;cursor:pointer}
 .tg input{width:22px;height:22px;accent-color:var(--rasp);flex:none}.tg small{display:block;font-size:13px;line-height:1.3;color:#d9c3b4}
 .big{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.big div{background:#ffffff14;border-radius:14px;padding:10px 14px}.big b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}.big span{font-size:14px}
+#menu.ld p:not(#best),#menu.ld #free{display:none}#menu.ld .row{grid-template-columns:1fr}
+#again0{background:none;min-height:44px;padding:6px 0;margin-top:6px;width:100%;font-weight:600;color:#ffd9b0;text-decoration:underline;text-underline-offset:4px}
+#open{position:fixed;inset:0;text-align:center;cursor:pointer;touch-action:none;text-shadow:0 2px 10px #000b,0 0 2px #000a}
+#open::before{content:"";position:absolute;inset:0;background:linear-gradient(#140f1299,#140f1200 34%,#140f1200 58%,#140f12b8)}
+#open>*{position:absolute;left:20px;right:20px;margin:auto}
+#on{top:calc(env(safe-area-inset-top,0px) + 11vh);transition:opacity .4s}#on b{display:block;font:400 clamp(34px,10.5vw,64px)/1.1 Shrikhand,Georgia,serif;color:#ffd9b0;font-variant-numeric:tabular-nums}#on span{font-weight:600;font-size:18px}
+#oc{bottom:calc(env(safe-area-inset-bottom,0px) + 92px);max-width:460px;font-size:clamp(20px,5.6vw,26px);line-height:1.3;font-weight:600;text-wrap:balance;transition:opacity .35s}
+#ok{top:calc(env(safe-area-inset-top,0px) + 9vh);width:min(300px,78vw);opacity:0;transition:opacity .5s}#ok canvas{width:100%;display:block}#ok p{margin:4px 0 0;display:grid;grid-template-columns:1fr 1fr;font-weight:700;font-size:22px;font-variant-numeric:tabular-nums}
+#oh{top:34vh;font-size:clamp(46px,14vw,92px);opacity:0;transform:scale(1.15);transition:opacity .7s,transform 1.4s cubic-bezier(.2,.7,.2,1)}#oh.on{opacity:1;transform:none}
+#ob0{inset:0;left:0;right:0;background:#0c090b;opacity:1;pointer-events:none}
+#ox{left:auto;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 20px);background:#140f12a8}
+@media(max-height:520px){#on{top:14px}#ok{top:12px;width:190px;left:auto;right:20px}#oc{bottom:22px;max-width:56vw}#oh{top:26vh}}
 @media(max-height:520px){#note,#two{top:12px}#note{max-width:38vw}.sheet{align-items:center}}
 </style>
 </head>
@@ -113,14 +125,24 @@ input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--rasp)}
 
 <div id="big" hidden><canvas id="bigc" aria-label="Map of the whole town"></canvas><div class="t">The town<span><i style="background:#fff"></i>You</span><span id="bt"><i style="background:#e0265f"></i>Customer</span></div><button class="x" id="bx">Close</button><div class="z"><button id="bp" aria-label="Zoom in">+</button><button id="bm" aria-label="Zoom out">−</button><button id="bc">Me</button></div></div>
 
-<div class="sheet" id="menu"><div class="card">
-  <h1>Lightspeed gelato</h1>
+<div id="open" hidden>
+  <div id="ob0"></div>
+  <div id="on"><span>Speed of light</span><b id="ov"></b></div>
+  <div id="ok"><canvas id="oq" width="480" height="240"></canvas><p><span id="o1"></span><span id="o2"></span></p></div>
+  <h1 id="oh">Relativistic Gelato</h1>
+  <p id="oc" role="status"></p>
+  <button id="ox">Skip</button>
+</div>
+
+<div class="sheet ld" id="menu"><div class="card">
+  <h1>Relativistic Gelato</h1>
   <p id="intro">In this town, light only moves at <b class="cv">10</b> metres a second. Time always feels normal to you, and your cone melts at its usual pace. But near light speed, a trip that takes the town a minute can take you fifteen seconds, so the cone arrives frozen.</p>
   <p>Hold <b>Forward</b> and the street ahead turns blue. Hold <b>Back</b> and it turns red. Steer with your left thumb, or use the arrow keys.</p>
   <p>Six cones finish a shift. Each new shift, light gets slower and customers less patient. Tap the small map to see the whole town.</p>
   <div class="row"><button class="go" id="play" disabled>Loading</button><button class="alt" id="free" disabled>Free ride</button></div>
   <p id="best" style="font-size:14px"></p>
   <p style="font-size:13px;margin-bottom:0"><a href="https://github.com/talmiller2/lightspeed-gelato/blob/main/CREDITS.md" style="color:inherit">Credits</a></p>
+  <button id="again0" hidden>Watch the opening</button>
 </div></div>
 
 <div class="sheet" id="pause" hidden><div class="card">
@@ -1296,7 +1318,7 @@ function twoClocks(you,they,title){const c=$('t1').getContext('2d');c.setTransfo
   $('note').classList.remove('on');$('two').classList.add('on');clearTimeout(twoClocks.t);twoClocks.t=setTimeout(()=>$('two').classList.remove('on'),4600)}
 function lose(t){S.lost++;SND.lose(/melt/.test(t));tally();if(S.lost>=3)return end();note(t);order()}
 const idle=()=>{fw=bk=sx=0;keys={};$('fwd').classList.remove('on');$('rev').classList.remove('on');knob()};
-function start(mode,on){SND.open();if(!on)Object.assign(S,{lv:1,tips:0,n:0,aT:0,atau:0,top:0,seen:{}});S.phi=0;setC(mode=='shift'?slowC(S.lv):base);$('two').classList.remove('on');const nt=mode=='shift'&&S.lv%2==0?1:0;$('tn').checked=!!nt;
+function start(mode,on){opened();SND.open();if(!on)Object.assign(S,{lv:1,tips:0,n:0,aT:0,atau:0,top:0,seen:{}});S.phi=0;setC(mode=='shift'?slowC(S.lv):base);$('two').classList.remove('on');const nt=mode=='shift'&&S.lv%2==0?1:0;$('tn').checked=!!nt;
   Object.assign(S,{k:0,fin:0,next:0,nt,nv:0,lit:0,uOn:1e9,uOf:1e9,mode,paused:false,x:0,z:-26,y:HT(0,-26),low:false,bar:0,stuck:0,sq:0,rec:0,spin:0,kx:0,kz:0,gT:0,dv:0,dw:0,jx:0,jw:0,h:PI,phi:0,T:20,tau:20,steer:0,lost:0,tgt:null,hit:0});idle();
   for(const k of['menu','over','pause'])$(k).hidden=true;$('hud').hidden=false;$('order').style.visibility=mode=='shift'?'visible':'hidden';who.show(false);
   if(mode=='shift'){order(1);S.h=lead()}tally();note(mode=='shift'?(S.lv>1?`Shift ${S.lv}. Light now moves at ${C} metres a second.${nt?' Night is falling.':''}`:'Follow the pink line to the balloons.'):'Try Forward for blue, then Back for red. Pause to change the speed of light.',5000)}
@@ -1334,7 +1356,7 @@ const sees=(x,z,y)=>{for(let i=1;i<24;i++){const u=i/24;if(hAt(S.x+(x-S.x)*u,S.z
 function step(dt){
   const auto=auto_=S.mode=='menu'||S.mode=='over';
   let turn=clamp(sx+(keys.r||0)-(keys.l||0),-1,1);const go=(fw||keys.u?1:0)-(bk||keys.d?1:0);
-  if(auto){turn=0;S.phi=calm?0:.14;if(S.z>118)S.z=-200}
+  if(auto){turn=0;S.phi=IN.on?IN.phi:calm?0:.14;if(S.z>118)S.z=-200}
   const v0=spd(),slow0=1-min(1,abs(v0)/7);
   // the front wheel takes time to turn, and turns further when you are barely moving
   const lock=.2+.62*slow0,want=turn*lock;S.bar+=clamp(want-S.bar,-dt*2.1,dt*2.1);S.steer=clamp(S.bar/lock,-1,1);
@@ -1408,6 +1430,22 @@ function move(d){const ox=S.x,oz=S.z,fx=sin(S.h),fz=-cos(S.h),D=sign(d);if(!d)re
     S.drag+=.02*abs(d)*max(0,-c);if(c<-.12&&sp>2.5)SND.scrape(min(1,sp/20))}}
   S.y=surf(S.x,S.z,S.y);return true}
 
+/* ---------- the opening: slow light over the town at night, then a ride close to its speed ---------- */
+const IN={on:0,t:0,phi:0,yaw:0,up:0,pitch:0,part:0,cap:'',T0:0,tau0:0};
+function opening(){menu();Object.assign(IN,{on:1,t:0,phi:0,yaw:0,up:30,pitch:-.27,part:1,cap:''});Object.assign(S,{x:0,z:-30,h:0,nv:1,uOn:1e9,uOf:1e9});S.y=surf(0,-30,0);$('menu').hidden=true;$('open').hidden=false;$('oc').textContent='';$('oc').style.opacity=0;$('ob0').style.opacity=1;$('on').style.opacity=1;$('ok').style.opacity=0;$('oh').classList.remove('on')}
+function opened(){if(!IN.on)return;Object.assign(IN,{on:0,phi:0,yaw:0,up:0,pitch:0});$('open').hidden=true;S.bar=S.steer=0;menu()}
+function caption(t){if(IN.cap==t)return;IN.cap=t;const e=$('oc');e.style.opacity=0;clearTimeout(caption.t);caption.t=setTimeout(()=>{e.textContent=t;e.style.opacity=t?1:0},e.textContent?300:0)}
+function openTick(dt){const t=IN.t+=dt,A=9.2,u=t-A,dark=max(1-smooth(0,.9,t),smooth(A-.35,A,t)*(1-smooth(0,.5,u)),0);$('ob0').style.opacity=dark.toFixed(3);
+  if(u<0){ // from real light speed down to a bicycle's, and then the lamps
+    const k=smooth(.5,2.8,t),v=k<1?Math.pow(10,8.476820703*(1-k)+k):10;$('ov').textContent=round(v).toLocaleString('en-US')+' m/s';IN.up=30-.5*t;S.z=-30-1.2*t;S.x=0;S.T+=dt*1.6;
+    caption(t<1?'':t<3.3?'Imagine light slowed to the pace of a bicycle.':'Switch on every lamp at once, and you would watch the light cross the town.');if(t>3.2&&S.uOn>1e8)S.uOn=S.T}
+  else{if(IN.part==1){IN.part=2;IN.up=IN.pitch=0;Object.assign(S,{x:0,z:-14,h:0,nv:0,uOn:1e9});S.y=surf(0,-14,0);S.sl=0;IN.T0=S.T;IN.tau0=S.tau;$('on').style.opacity=0;$('ok').style.opacity=1}
+    IN.phi=1.75*smooth(.3,4.6,u);IN.yaw=PI*smooth(4.9,6.5,u);
+    const a=S.tau-IN.tau0,b=S.T-IN.T0,c=$('oq').getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,480,240);c.translate(0,-40);dial(120,a,'you','#c21b46',c);dial(360,b,'town','#0d6d73',c);$('o1').textContent=a.toFixed(1)+' s';$('o2').textContent=b.toFixed(1)+' s';
+    caption(u<4.7?'Ride close to its speed. The town ahead squeezes in and turns blue.':u<7.4?'Look back, and it fades to red.':u<10?'And less time passes for you than for the town.':'');
+    if(u>10.1){$('ok').style.opacity=0;$('oh').classList.add('on')}if(u>12.9)opened()}}
+$('open').onclick=opened;$('again0').onclick=opening;addEventListener('keydown',e=>{if(IN.on&&(e.code=='Escape'||e.code=='Enter'||e.code=='Space')){e.preventDefault();opened()}});
+
 /* ---------- draw ---------- */
 const mk=$('mark'),mc=$('map').getContext('2d'),tv=v3(0,0,0),cv=v3(0,0,0);let W=1,H=1,dpr=min(devicePixelRatio||1,phone?1.6:1.75),slow=0,frame=0,tV=1;
 function size(){W=innerWidth;H=innerHeight;ren.setPixelRatio(dpr);ren.setSize(W,H,false);cam.aspect=W/H;cam.fov=W<H?78:62;cam.updateProjectionMatrix();tV=max(.5/(W/H),.86);rcam.aspect=W/H;rcam.fov=2*Math.atan(tV)*180/PI;rcam.updateProjectionMatrix()}
@@ -1420,15 +1458,15 @@ function cull(dirx,dirz,half,back){const B=G.uB.value,b2=G.uWarp.value?B.lengthS
 const expo=(g,b)=>Math.pow(g*(1+b),-G.uBeam.value*(b<0?2.9:2.2))*(1+S.nv*(b<0?-2.6*b:.15));
 function draw(){
   const b=tanh(S.phi),g=cosh(S.phi),f=$('tf').checked,sh=sin(S.h),ch=cos(S.h),play=!$('hud').hidden,on=$('td').checked;frame++;
-  const rd=wd(S.x,S.z,S.h),rk=hypot(...rd),rs=rd[0]/rk,rc=-rd[1]/rk,rh=S.rh=Math.atan2(rs,rc),pt=Math.atan(S.sl);const dv=calm?S.dv*.35:S.dv;G.uP.value.set(S.x+sh*dv*1.5,S.y+1.6-dv*.7,S.z-ch*dv*1.5);G.uQ.value.set(...wx(G.uP.value.x,G.uP.value.z));G.uB.value.set(rs*b*cos(pt),b*sin(pt),-rc*b*cos(pt));G.uLow.value=S.low?1:0;G.uSpin.value=(S.roll/.31*4)%1000;G.uG.value=g;G.uC.value=C;G.uT.value=S.T;G.uN.value=S.nv*S.nv*(3-2*S.nv);G.uOn.value=S.uOn;G.uOff_.value=S.uOf;G.uRot.value.set(ch,0,-sh,0,1,0,sh,0,ch);
+  const rd=wd(S.x,S.z,S.h),rk=hypot(...rd),rs=rd[0]/rk,rc=-rd[1]/rk,rh=S.rh=Math.atan2(rs,rc),pt=Math.atan(S.sl);const dv=calm?S.dv*.35:S.dv;const la=rh+IN.yaw,ls=sin(la),lc=cos(la),lb=b*cos(IN.yaw);G.uP.value.set(S.x+sh*dv*1.5,S.y+1.6+IN.up-dv*.7,S.z-ch*dv*1.5);G.uQ.value.set(...wx(G.uP.value.x,G.uP.value.z));G.uB.value.set(rs*b*cos(pt),b*sin(pt),-rc*b*cos(pt));G.uLow.value=S.low?1:0;G.uSpin.value=(S.roll/.31*4)%1000;G.uG.value=g;G.uC.value=C;G.uT.value=S.T;G.uN.value=S.nv*S.nv*(3-2*S.nv);G.uOn.value=S.uOn;G.uOff_.value=S.uOf;G.uRot.value.set(ch,0,-sh,0,1,0,sh,0,ch);
   G.uWarp.value=$('tw').checked?1:0;G.uDop.value=on?(f?1:.4):0;G.uDopR.value=on?(f?1:.85):0;G.uChr.value=f?1:2.5;G.uBeam.value=$('tb').checked?(f?.7:.17):0;G.uLag.value=$('tl').checked?1:0;
   S.lean+=((play?S.steer:0)*.07*min(1,abs(spd())/8)-S.lean)*.15;
   const r=route();for(let i=0;i<6;i++){const s=G.uSeg.value[i];r[i+1]?s.set(...r[i],...r[i+1]):s.set(0,0,0,0)}
   S.tgt?G.uTgt.value.set(S.tgt.x,1,S.tgt.z):G.uTgt.value.set(0,0,0);
-  if(play&&(!phone||slow<1||frame%2)&&(slow<2||frame%6==0||frame<4)){ // the view behind, for the mirrors
+  if(play&&(frame%(slow&&phone||slow>1?2:1)==0||frame<4)){ // the view behind, for the mirrors
     rear.rotation.set(-.03-pt,-rh+PI,0,'YXZ');rear.updateMatrixWorld();G.uExp.value=expo(g,-b);cull(-rs,rc,.8,1);ren.setRenderTarget(mirT);ren.clear();ren.render(scene,rear);ren.setRenderTarget(null)}
-  cam.rotation.set((W<H?(play?-.13:-.24):-.05)+pt*.85-dv*.55+S.shake*.03*sin(S.tau*50),-rh,-S.lean,'YXZ');cam.updateMatrixWorld();G.uExp.value=expo(g,b);
-  cull(rs,-rc,Math.atan(hypot(1,cam.aspect)*Math.tan(cam.fov*PI/360))+.3);
+  cam.rotation.set((W<H?(play?-.13:-.24):-.05)+pt*.85*cos(IN.yaw)+IN.pitch-dv*.55+S.shake*.03*sin(S.tau*50),-la,-S.lean,'YXZ');cam.updateMatrixWorld();G.uExp.value=expo(g,lb)*(IN.up?1.9:1);
+  cull(ls,-lc,IN.up?1.5:Math.atan(hypot(1,cam.aspect)*Math.tan(cam.fov*PI/360))+.3);
   ren.autoClear=true;ren.render(scene,cam);
   if(!play)return;
   $('steer').classList.toggle('hint',!!S.told&&S.stuck!=0);$('fwd').classList.toggle('no',S.stuck==1);$('rev').classList.toggle('no',S.stuck==-1);
@@ -1499,11 +1537,13 @@ function map(r0){const r=bend(r0),me=wx(S.x,S.z),s=.62,c=mc,K=pen(c);c.setTransf
 
 let last=0,acc=0,fr=0;
 function loop(t){requestAnimationFrame(loop);const dt=min((t-last)/1000,.05);acc+=(t-last)/1000;last=t;fr++;
+  if(IN.on)acc=fr=0;
   if(acc>1.5){const fps=fr/acc;if(fps<42&&acc<4&&!document.hidden){if(slow<2)slow++;if(slow>1||fps<28){dpr=max(.7,dpr*.82);size()}}acc=0;fr=0}  // slower phones get a softer picture, not a slower game
-  if(!S.paused)step(dt);draw();
+  if(IN.on)openTick(dt);if(!S.paused)step(dt);draw();
   SND.tick(dt,(fw||keys.u?1:0)-(bk||keys.d?1:0))}
-function boot(d){const say=(l,f)=>{$('play').textContent=`Loading ${round(20+f*80)}%`;$('best').hidden=false;$('best').textContent=l+'…'};Promise.all(jobs).then(()=>buildTown(say)).then(()=>{drawLand();$('play').textContent='Start shift';$('play').disabled=$('free').disabled=false;menu();
-  if(d&&d.mode&&d.mode!='menu'&&d.mode!='over'){start(d.mode);const{mode,...q}=d;Object.assign(S,q);if(d.mode=='shift')setC(slowC(S.lv));tally();pause(true)}requestAnimationFrame(t=>{last=t;loop(t)})},e=>{console.error(e);$('intro').textContent='Some of the scenery did not load. Check your connection and open the game again.';$('play').textContent='Not loaded'})}
+function boot(d){const say=(l,f)=>{$('play').textContent=`Loading ${round(20+f*80)}%`;$('best').hidden=false;$('best').textContent=l+'…'};Promise.all(jobs).then(()=>buildTown(say)).then(()=>{drawLand();$('play').textContent='Start shift';$('play').disabled=$('free').disabled=false;$('menu').classList.remove('ld');$('again0').hidden=false;menu();
+  if(!(d&&d.mode)&&!calm)opening();
+  if(d&&d.mode&&d.mode!='menu'&&d.mode!='over'){start(d.mode);const{mode,...q}=d;Object.assign(S,q);if(d.mode=='shift')setC(slowC(S.lv));tally();pause(true)}requestAnimationFrame(t=>{last=t;loop(t)})},e=>{console.error(e);$('menu').classList.remove('ld');$('intro').textContent='Some of the scenery did not load. Check your connection and open the game again.';$('play').textContent='Not loaded'})}
 window.claude?.hot?.snapshot?.(()=>({mode:S.mode,y:S.y,x:S.x,z:S.z,h:S.h,T:S.T,tau:S.tau,tips:S.tips,n:S.n,lv:S.lv,k:S.k,lost:S.lost,top:S.top}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
 
