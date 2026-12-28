@@ -1719,8 +1719,8 @@ function map(r){const me=[S.x,S.z],s=.62,c=mc,K=c;c.setTransform(1,0,0,1,0,0);c.
   c.fillStyle='#4a1016';for(const t of trams.concat(express))if(t.x>t.xa&&t.x<t.xb)K.fillRect(t.x-7,t.z-3,14,6);
   if(r.length){c.strokeStyle='#e0265f';c.lineWidth=6;c.lineJoin='round';c.beginPath();r.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.stroke();c.fillStyle='#e0265f';c.beginPath();c.arc(S.tgt.x,S.tgt.z,11,0,7);c.fill()}
   c.setTransform(1,0,0,1,92,104);c.fillStyle='#1b1214';c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.moveTo(0,-13);c.lineTo(9,10);c.lineTo(0,5);c.lineTo(-9,10);c.closePath();c.stroke();c.fill();
-  // north, on the rim; it dips inward where the button sits
-  const n=-S.h,q=((n-2.2)%(2*PI)+3*PI)%(2*PI)-PI,R=75-34*(1-smooth(.35,.85,abs(q)));c.setTransform(1,0,0,1,92+sin(n)*R,92-cos(n)*R);c.fillStyle='#fff4dd';c.strokeStyle='#1b1214';c.lineWidth=2.5;c.beginPath();c.arc(0,0,13,0,7);c.fill();c.stroke();c.fillStyle='#b3122f';c.font='800 19px Outfit,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('N',0,1);c.rotate(n);c.beginPath();c.moveTo(0,-20);c.lineTo(5,-13);c.lineTo(-5,-13);c.fill()}
+  // north, on the rim; the button steps aside for it, since the whole map opens on a tap
+  const n=-S.h,q=((n-2.36)%(2*PI)+3*PI)%(2*PI)-PI,R=69;$('mapb').lastElementChild.style.opacity=abs(q)<.68?0:1;c.setTransform(1,0,0,1,92+sin(n)*R,92-cos(n)*R);c.fillStyle='#fff4dd';c.strokeStyle='#1b1214';c.lineWidth=2.5;c.beginPath();c.arc(0,0,20,0,7);c.fill();c.stroke();c.fillStyle='#b3122f';c.font='800 34px Outfit,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('N',0,2);c.rotate(n);c.beginPath();c.moveTo(0,-29);c.lineTo(8,-19);c.lineTo(-8,-19);c.fill()}
 
 let last=0,acc=0,fr=0;
 function loop(t){requestAnimationFrame(loop);const dt=min((t-last)/1000,.05);acc+=(t-last)/1000;last=t;fr++;
