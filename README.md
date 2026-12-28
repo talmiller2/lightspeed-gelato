@@ -9,8 +9,10 @@ Deliver ice cream by scooter in a seaside town where light only travels at ten m
 ## How to play
 
 - Hold **Forward** or **Back** to ride, and steer with the slider under your left thumb. On a computer, use the arrow keys.
-- Follow the pink line to the customer before the cone melts or they run out of patience. Three lost cones ends the shift.
+- Follow the pink line to the customer before the cone melts or they run out of patience. Six cones finish a shift, and three lost cones end your run.
 - Near light speed, a trip takes you much less time than it takes the town, so the cone arrives frozen.
+- Each new shift, light gets slower and customers less patient. Every second shift is at night.
+- Tap the small map to see the whole town and its landmarks.
 - The pause menu changes the speed of light and switches each effect on or off. **Free ride** has no timer.
 
 It needs a browser with WebGL 2, such as an up-to-date Chrome, Safari, Firefox or Edge.
