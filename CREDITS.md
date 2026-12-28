@@ -8,4 +8,4 @@
 
 ## Sounds
 
-The files in `snd/` are a mix of recordings and computer-made sounds. They were chosen as freely licensed, but the list of their sources was lost, so their authors and licences are not confirmed. If you recognise one of yours, please [open an issue](https://github.com/talmiller2/lightspeed-gelato/issues) and it will be credited or removed.
+The files in `snd/` are a mix of recordings and computer-made sounds. They were chosen as freely licensed, but the list of their sources was lost, so their authors and licences are not confirmed. If you recognise one of yours, please [open an issue](https://github.com/talmiller2/relativistic-gelato/issues) and it will be credited or removed.

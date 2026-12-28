@@ -2,7 +2,7 @@
 
 Deliver ice cream by scooter in a seaside town where light only travels at ten metres a second.
 
-**[Play it in your browser](https://talmiller2.github.io/lightspeed-gelato/)**, on a phone or a computer.
+**[Play it in your browser](https://talmiller2.github.io/relativistic-gelato/)**, on a phone or a computer.
 
 ![Riding through the Roman town, with the street ahead turning blue](preview.jpg)
 
