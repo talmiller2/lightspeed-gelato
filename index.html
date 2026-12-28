@@ -123,7 +123,7 @@ input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--rasp)}
   </div>
 </div>
 
-<div id="big" hidden><canvas id="bigc" aria-label="Map of the whole town"></canvas><div class="t">The town<span><i style="background:#fff"></i>You</span><span><i style="background:#ee8db0"></i>Gelato shops</span><span id="bt"><i style="background:#e0265f"></i>Customer</span></div><button class="x" id="bx">Close</button><div class="z"><button id="bp" aria-label="Zoom in">+</button><button id="bm" aria-label="Zoom out">−</button><button id="bc">Me</button></div></div>
+<div id="big" hidden><canvas id="bigc" aria-label="Map of the whole town"></canvas><div class="t">The town<span><i style="background:#fff"></i>You</span><span><i style="background:#ee8db0"></i>Gelato shops</span><span>North is up</span><span id="bt"><i style="background:#e0265f"></i>Customer</span></div><button class="x" id="bx">Close</button><div class="z"><button id="bp" aria-label="Zoom in">+</button><button id="bm" aria-label="Zoom out">−</button><button id="bc">Me</button></div></div>
 
 <div id="open" hidden>
   <div id="ob0"></div>
@@ -681,14 +681,14 @@ const rx=z=>72+20*sin((z+40)*.0165),cb=x=>{const q=((x-60)/343)**2;return 24*q/(
 const inRiver=(x,z)=>abs(x-rx(z))<BANK,BR=[-192,-132,-52,2,48,144];
 const bw=z=>[rx(z)-24.2,z],be=z=>[rx(z)+24.2,z],pr=x=>[x,144+cb(x)];
 /* roundabouts: centre, radius of the middle of the road, half its width */
-const ROUND={A:[-84,94,22,4.4],B:[-250,-22,23,4.4],C:[176,-8,14,4.4],D:[0,-336,47,4.6],E:[-146,-206,13,4.2],F:[246,92,14,4.4],G:[178,-326,13,4.2]};
+const ROUND={A:[-84,94,22,4.4],B:[-250,-22,23,4.4],C:[176,-8,14,4.4],D:[0,-336,47,4.6],E:[-146,-206,13,4.2],F:[222,98,14,4.4],G:[178,-326,13,4.2]};
 const on_=(k,a)=>{const[x,z,r]=ROUND[k];a*=PI/180;return[x+sin(a)*r,z-cos(a)*r]}; // a point on a roundabout, by compass bearing
 const ND={
  // sea front and tram boulevard
- p1:pr(-322),p2:pr(-262),p3:pr(-196),p4:pr(-132),p5:pr(-70),p6:pr(-6),p7:bw(144),p8:be(144),p9:pr(152),p10:pr(208),p11:pr(268),p12:pr(326),
- t0:[-343,48],t1:[-304,48],t2:[-232,48],t3:[-168,48],t4:[-122,48],t5:[-48,48],t6:[-2,48],t7:bw(48),t8:be(48),t9:[164,48],t10:[222,48],t11:[290,48],t12:[328,48],t13:[343,48],
+ p1:pr(-322),p2:pr(-254),p3:pr(-204),p4:pr(-154),p5:pr(-70),p6:pr(-6),p7:bw(144),p8:be(144),p9:pr(166),p10:pr(222),p11:pr(280),p12:pr(326),
+ t0:[-343,48],t1:[-304,48],t2:[-254,48],t3:[-204,48],t4:[-154,48],t5:[-48,48],t6:[-2,48],t7:bw(48),t8:be(48),t9:[166,48],t10:[222,48],t11:[280,48],t12:[328,48],t13:[343,48],
  // fishing quarter and the streets behind the beach
- f1:[-306,104],f2:[-254,96],f3:[-206,112],f4:[-160,92],f5:[-24,98],f6:[10,104],
+ f1:[-304,98],f2:[-254,98],f3:[-204,98],f4:[-154,98],f5:[-24,98],f6:[10,104],
  A1:on_('A',10),A2:on_('A',95),A3:on_('A',172),A4:on_('A',275),
  // centre
  c1:[3,2],c2:[-3,-54],c3:[4,-108],c4:[-2,-160],c5:[-6,-200],c6:[-10,-244],b2:bw(2),b3:bw(-52),b4:bw(-132),b5:bw(-192),b6:[30,-246],b7:[62,-300],
@@ -704,8 +704,8 @@ const ND={
  // Colosseum ring and north
  D1:on_('D',14.6),D2:on_('D',104.6),D3:on_('D',194.6),D4:on_('D',284.6),D0:[0,-336],r1:[26,-414],r2:[-48,-418],r3:[96,-400],r4:[108,-318],
  // east
- C1:on_('C',10),C2:on_('C',95),C3:on_('C',190),C4:on_('C',278),q1:[234,-26],q2:[312,-14],q3:[318,-74],q4:[242,-72],q5:[184,-62],q6:[136,-52],q7:[138,-116],
- F1:on_('F',340),F2:on_('F',80),F3:on_('F',185),F4:on_('F',265),y1:[318,98],y2:[168,100],y3:[126,104],
+ C1:on_('C',10),C2:on_('C',95),C3:on_('C',190),C4:on_('C',278),q1:[222,-24],q2:[312,-14],q3:[318,-74],q4:[242,-72],q5:[184,-62],q6:[136,-52],q7:[138,-116],
+ F1:on_('F',0),F2:on_('F',90),F3:on_('F',180),F4:on_('F',270),y1:[328,98],y2:[166,98],y3:[126,102],y4:[280,98],n1:[222,13],n2:[280,11],m1:[140,-168],
  l1:[212,-96],l2:[252,-104],l3:[262,-150],l4:[222,-172],l5:[178,-150],l6:[308,-150],l7:[298,-216],l8:[232,-226],l9:[164,-206],
  G1:on_('G',5),G2:on_('G',95),G3:on_('G',185),G4:on_('G',265),v1:[176,-262],v2:[240,-290],v3:[312,-282],v4:[326,-344],v5:[300,-412],v6:[236,-422],v7:[232,-352],v8:[172,-404]
 };
@@ -732,21 +732,27 @@ e(4.2,`c1 b2
  w3 c3|-20,-120
  t1 B3|-292,18
  t2 k9 w6
- p2 f2 t2|-266,132|-236,74
+ p2 f2 t2
+ p3 f3 t3
+ p4 f4 t4
+ f1 f2 f3 f4 A4
+ t10 n1 q1
+ n1 n2 t11
  A1 t5
- A4 t4|-116,80
  A3 p5
  A2 f5 f6 t6|-44,104
  f6 p7|34,122
  e2 C4|136,8
  C3 t9
- C2 q1 q2|212,-20|276,-10
- t11 q2|310,16
- t10 F1|230,66
- F3 p11|254,120
- F2 y1 t12|286,84|330,74
+ C2 q1 q2|204,-14|276,-18
+ n2 q2|300,2
+ t10 F1
+ F3 p10
+ F2 y4 y1 t12
+ t11 y4 p11
  y1 p12
- F4 y2 y3 t9|206,106||146,72
+ F4 y2 y3
+ t9 y2 p9
  y3 p8|128,130
  e5 e6 r4 D2|102,-218|116,-284|72,-326
  b5 b6 b7 D2|24,-218
@@ -774,12 +780,7 @@ e(3.6,`w6 w7 w8 k1|-118,-6|-98,-56|-122,-98
  h2 D4|-74,-336
  h4 h11 r2 r1|-142,-388|-80,-420|-12,-404
  h3 h11|-114,-362
- p3 f3 f4 A4|-212,130|-184,94|-130,84
- f3 t2|-226,82
- f1 f2|-282,108
- t1 f1 p1|-316,78|-300,132
- f4 t3|-172,68
- p4 f4|-140,122
+ t1 f1 p1||-306,130
  B2 k8
  C1 q5 l1|188,-38|196,-82
  e3 q6 q5|116,-58|160,-48
@@ -795,8 +796,9 @@ e(3.6,`w6 w7 w8 k1|-118,-6|-98,-56|-122,-98
  v1 e6|140,-246
  v2 v3 v4 v5 v6 v8 G1|280,-296|336,-312|330,-384|268,-436|200,-396|184,-372
  l7 v3
- y2 p9|154,124
- p10 F4|212,118`);}
+ q7 m1 l9|134,-140|154,-184
+ m1 l5|160,-164
+ e5 m1|108,-184`);}
 /* smooth curves through the bends, sampled every 4 m */
 const NK=Object.keys(ND),NI={};NK.forEach((k,i)=>NI[k]=i);const NP=NK.map(k=>ND[k]);
 for(const[k,[cx,cz,r,h]]of Object.entries(ROUND)){const n=NK.filter(q=>q[0]==k&&q.length==2&&q!=k+'0').map(q=>[Math.atan2(ND[q][0]-cx,cz-ND[q][1]),q]).sort((a,b)=>a[0]-b[0]);
@@ -823,7 +825,7 @@ const SEED=[['square',28,24],['church',-31,23],['',-85,30],['pantheon',28,-28],[
  ['lean',-124,-292],['meadow',-120,-260],['olive',-200,-262],['wheat',-255,-268],['lemon',-300,-300],['sun',-228,-284],
  ['temple',-210,-356],['vines',-172,-346],['olive',-250,-372],['olive',-136,-374],['farm',-78,-385],['wheat',-76,-350],
  ['forum',-60,-281],['spring',77,-270],['pond',82,-362],['sun',128,-366],['farm',152,-300],['meadow',205,-322],
- ['pyramid',252,-258],['wheat',292,-262],['vines',286,-184],['trulli',290,-372],['sun',224,-386],['lemon',268,-328],['wheat',205,-372],['arena',13,-354],['arena',19,-323],['arena',-13,-318],['arena',-19,-349],['isle',176,-8],['isle',246,92],['isle',-146,-206],['isle',178,-326]];
+ ['pyramid',252,-258],['wheat',292,-262],['vines',286,-184],['trulli',290,-372],['sun',224,-386],['lemon',268,-328],['wheat',205,-372],['arena',13,-354],['arena',19,-323],['arena',-13,-318],['arena',-19,-349],['isle',176,-8],['isle',222,98],['isle',-146,-206],['isle',178,-326]];
 const HW=720,HD=664,KN=['','square','church','pantheon','trevi','steps','basilica','obelisk','market','park','spring','castle','mill','temple','lean','pyramid','pond','meadow','farm','lemon','olive','angel','vines','wheat','sun','trulli','maze','forum','out','arena','isle'],KG=[0,1,1,1,1,1,1,1,1,2,2,3,3,3,3,3,3,3,3,3,3,3,4,5,6,8,9,9,12,9,2];
 /* two metres of raster to the metre: distance from the kerb, and zebra crossings */
 const RD=new Float32Array(HW*HD*4).fill(9),KT=new Uint8Array(HW*HD),ZEB=[],coast=(x,z)=>z>150+cb(x);
@@ -1623,12 +1625,12 @@ function opening(){menu();Object.assign(IN,{on:1,t:0,phi:0,yaw:0,up:30,pitch:-.2
 function opened(){if(!IN.on)return;Object.assign(IN,{on:0,phi:0,yaw:0,up:0,pitch:0});$('open').hidden=true;S.bar=S.steer=0;menu()}
 function caption(t){if(IN.cap==t)return;IN.cap=t;const e=$('oc');e.style.opacity=0;clearTimeout(caption.t);caption.t=setTimeout(()=>{e.textContent=t;e.style.opacity=t?1:0},e.textContent?300:0)}
 function openTick(dt){const t=IN.t+=dt,A=5,u=t-A,dark=max(1-smooth(0,.9,t),smooth(A-.35,A,t)*(1-smooth(0,.5,u)),0);$('ob0').style.opacity=dark.toFixed(3);
-  if(u<0){ // from real light speed down to ten metres a second
+  if(u<0){ // from real light speed down to a bicycle's
     const k=smooth(.6,3.4,t),v=k<1?Math.pow(10,8.476820703*(1-k)+k):10;$('ov').textContent=round(v).toLocaleString('en-US')+' m/s';IN.up=32-.5*t;avGo(76+1.2*t);caption(t<.8?'':'Imagine a world where the speed of light is much slower.')}
   else{if(IN.part==1){IN.part=2;IN.up=IN.pitch=0;S.nv=0;S.uOn=1e9;avGo(52);S.y=HT(S.x,S.z);S.sl=0;IN.T0=S.T;IN.tau0=S.tau;$('on').style.opacity=0;$('ok').style.opacity=1}
     IN.phi=1.15*smooth(.3,4.6,u);IN.yaw=PI*smooth(4.9,6.5,u);
     const a=S.tau-IN.tau0,b=S.T-IN.T0,c=$('oq').getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,480,240);c.translate(0,-40);dial(120,a,'you','#c21b46',c);dial(360,b,'town','#0d6d73',c);$('o1').textContent=a.toFixed(1)+' s';$('o2').textContent=b.toFixed(1)+' s';
-    caption(u<4.7?'In this world, you are the gelato delivery boy.':u<7.4?'Ride fast enough, and streets, colours and even time all shift.':u<10?'Get there before it melts. Good luck!':'');
+    caption(u<4.7?'In this world, people still like gelato. You must bring it to them quickly.':u<7.4?'Ride fast enough, and streets, colours and even time all shift.':u<10?'Get there before it melts. Good luck!':'');
     if(u>10.1){$('ok').style.opacity=0;$('oh').classList.add('on')}if(u>12.9)opened()}}
 $('open').onclick=opened;$('again0').onclick=opening;addEventListener('keydown',e=>{if(IN.on&&(e.code=='Escape'||e.code=='Enter'||e.code=='Space')){e.preventDefault();opened()}});
 
@@ -1716,7 +1718,9 @@ $('bp').onclick=()=>zoom(1.6);$('bm').onclick=()=>zoom(1/1.6);$('bc').onclick=()
 function map(r){const me=[S.x,S.z],s=.62,c=mc,K=c;c.setTransform(1,0,0,1,0,0);c.fillStyle='#8aa06a';c.fillRect(0,0,184,184);c.translate(92,104);c.rotate(-S.h);c.scale(s,s);c.translate(-me[0],-me[1]);c.fillStyle='#4d8fa8';c.fillRect(-2000,268,4000,2000);c.drawImage(land,-LX,-LZ);
   c.fillStyle='#4a1016';for(const t of trams.concat(express))if(t.x>t.xa&&t.x<t.xb)K.fillRect(t.x-7,t.z-3,14,6);
   if(r.length){c.strokeStyle='#e0265f';c.lineWidth=6;c.lineJoin='round';c.beginPath();r.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.stroke();c.fillStyle='#e0265f';c.beginPath();c.arc(S.tgt.x,S.tgt.z,11,0,7);c.fill()}
-  c.setTransform(1,0,0,1,92,104);c.fillStyle='#1b1214';c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.moveTo(0,-13);c.lineTo(9,10);c.lineTo(0,5);c.lineTo(-9,10);c.closePath();c.stroke();c.fill()}
+  c.setTransform(1,0,0,1,92,104);c.fillStyle='#1b1214';c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.moveTo(0,-13);c.lineTo(9,10);c.lineTo(0,5);c.lineTo(-9,10);c.closePath();c.stroke();c.fill();
+  // north, on the rim; it dips inward where the button sits
+  const n=-S.h,q=((n-2.2)%(2*PI)+3*PI)%(2*PI)-PI,R=75-34*(1-smooth(.35,.85,abs(q)));c.setTransform(1,0,0,1,92+sin(n)*R,92-cos(n)*R);c.fillStyle='#fff4dd';c.strokeStyle='#1b1214';c.lineWidth=2.5;c.beginPath();c.arc(0,0,13,0,7);c.fill();c.stroke();c.fillStyle='#b3122f';c.font='800 19px Outfit,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('N',0,1);c.rotate(n);c.beginPath();c.moveTo(0,-20);c.lineTo(5,-13);c.lineTo(-5,-13);c.fill()}
 
 let last=0,acc=0,fr=0;
 function loop(t){requestAnimationFrame(loop);const dt=min((t-last)/1000,.05);acc+=(t-last)/1000;last=t;fr++;
