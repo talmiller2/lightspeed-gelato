@@ -8,7 +8,7 @@ Deliver ice cream by scooter in a seaside town where light only travels at ten m
 
 ## How to play
 
-- Hold **Forward** or **Back** to ride, and steer with the slider under your left thumb. On a computer, use the arrow keys.
+- Hold **Forward** or **Reverse** to ride, and steer with the slider under your left thumb. On a computer, use the arrow keys.
 - Follow the pink line to a gelato shop and pick up two cones at a time.
 - Then follow it to each customer before the cone melts or they run out of patience. Six deliveries finish a shift, and three lost cones end your run.
 - Near light speed, a trip takes you much less time than it takes the town, so the cone arrives frozen.

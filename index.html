@@ -117,7 +117,7 @@ input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--rasp)}
   <div id="ctl">
     <div id="steer" role="slider" aria-label="Steer" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><svg width="14" height="22" viewBox="0 0 14 22" fill="currentColor"><path d="M13 1v20L1 11z"/></svg><svg width="14" height="22" viewBox="0 0 14 22" fill="currentColor"><path d="M1 1v20l12-10z"/></svg><div id="knob"></div></div>
     <div id="ped">
-      <button id="rev"><svg width="24" height="15" viewBox="0 0 24 15" fill="currentColor"><path d="M1 1h22L12 14z"/></svg>Back</button>
+      <button id="rev"><svg width="24" height="15" viewBox="0 0 24 15" fill="currentColor"><path d="M1 1h22L12 14z"/></svg>Reverse</button>
       <button id="fwd"><svg width="24" height="15" viewBox="0 0 24 15" fill="currentColor"><path d="M1 14h22L12 1z"/></svg>Forward</button>
     </div>
   </div>
@@ -137,7 +137,7 @@ input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--rasp)}
 <div class="sheet ld" id="menu"><div class="card">
   <h1>Relativistic Gelato</h1>
   <p id="intro">In this town, light only moves at <b class="cv">10</b> metres a second. Time always feels normal to you, and your cone melts at its usual pace. But near light speed, a trip that takes the town a minute can take you fifteen seconds, so the cone arrives frozen.</p>
-  <p>Hold <b>Forward</b> and every colour ahead slides toward blue. Hold <b>Back</b> and they slide toward red. Steer with your left thumb, or use the arrow keys.</p>
+  <p>Hold <b>Forward</b> and every colour ahead slides toward blue. Hold <b>Reverse</b> and they slide toward red. Steer with your left thumb, or use the arrow keys.</p>
   <p>Pick up cones at any of the gelato shops, two at a time. Six deliveries finish a shift. Each new shift, light gets slower and customers less patient. Tap the small map to see the whole town.</p>
   <div class="row"><button class="go" id="play" disabled>Loading</button><button class="alt" id="free" disabled>Free ride</button></div>
   <p id="best" style="font-size:14px"></p>
@@ -1503,7 +1503,7 @@ const idle=()=>{fw=bk=sx=0;keys={};$('fwd').classList.remove('on');$('rev').clas
 function start(mode,on){opened();SND.open();if(!on)Object.assign(S,{lv:1,tips:0,n:0,aT:0,atau:0,top:0,seen:{}});S.ld=0;S.ls='';S.phi=0;setC(mode=='shift'?slowC(S.lv):base);$('two').classList.remove('on');const nt=mode=='shift'&&S.lv%2==0?1:0;$('tn').checked=!!nt;
   Object.assign(S,{k:0,fin:0,next:0,nt,nv:0,lit:0,uOn:1e9,uOf:1e9,mode,paused:false,x:HOME.x,z:HOME.z,y:HT(HOME.x,HOME.z),low:false,bar:0,stuck:0,sq:0,rec:0,spin:0,kx:0,kz:0,gT:0,dv:0,dw:0,jx:0,jw:0,h:HOME.h,phi:0,T:20,tau:20,steer:0,lost:0,tgt:null,hit:0});idle();
   for(const k of['menu','over','pause'])$(k).hidden=true;$('hud').hidden=false;$('order').style.visibility=mode=='shift'?'visible':'hidden';who.show(false);
-  if(mode=='shift'){order(1);S.h=lead()}tally();note(mode=='shift'?(S.lv>1?`Shift ${S.lv}. Light now moves at ${C} metres a second.${nt?' Night is falling.':''}`:'Follow the pink line to a gelato shop and pick up your first cones.'):'Ride forward, then back, and watch the colours slide. Pause to change the speed of light.',5000)}
+  if(mode=='shift'){order(1);S.h=lead()}tally();note(mode=='shift'?(S.lv>1?`Shift ${S.lv}. Light now moves at ${C} metres a second.${nt?' Night is falling.':''}`:'Follow the pink line to a gelato shop and pick up your first cones.'):'Ride forward, then in reverse, and watch the colours slide. Pause to change the speed of light.',5000)}
 function sheet(){$('oa').textContent=fmt(S.atau+S.tau-20);$('ob').textContent=fmt(S.aT+S.T-20);S.mode='over';S.tgt=null;who.show(false);$('hud').hidden=true;$('pause').hidden=true;$('over').hidden=false}
 function end(){const f=S.mode=='free';$('ot').textContent=f?'Nice ride':S.lv>1?`You reached shift ${S.lv}`:'Shift over';
   const b=+(store.get('lg-best')||0),nb=!f&&S.tips>b;if(nb)store.set('lg-best',S.tips);
@@ -1571,7 +1571,7 @@ function step(dt){
   S.roll+=v*dt;
   {const y=surf(S.x,S.z,S.y),fx=sin(S.h),fz=-cos(S.h),a=surf(S.x+fx*1.1,S.z+fz*1.1,y),b=surf(S.x-fx*1.1,S.z-fz*1.1,y);S.y=y;S.low=lowAt(S.x,S.z,y);const q=clamp((a-b)/2.2,-.45,.45);S.sl+=(q-S.sl)*min(1,dt*10)
    const f1=!auto&&facing(1),f2=!auto&&facing(-1);S.stuck=S.sq>0||S.rec>0||abs(spd())>1.8?0:f1&&go>=0?1:f2&&go<0?-1:0}
-  if(go&&S.stuck==go){S.stT+=dt;if(S.stT>.12&&!S.told){S.told=1;S.shake=max(S.shake,.35);SND.bump(.12);note(go>0?'The wall is in the way. Turn the front wheel first, or back up.':'Something is behind you. Turn the front wheel first, or go forward.',3000)}}else{S.stT=0;if(!S.stuck)S.told=0}
+  if(go&&S.stuck==go){S.stT+=dt;if(S.stT>.12&&!S.told){S.told=1;S.shake=max(S.shake,.35);SND.bump(.12);note(go>0?'The wall is in the way. Turn the front wheel first, or reverse.':'Something is behind you. Turn the front wheel first, or go forward.',3000)}}else{S.stT=0;if(!S.stuck)S.told=0}
   S.tau+=dt;S.T+=g*dt;S.off=(S.off+TB*C*g*dt)%(TS*1000);S.top=max(S.top,abs(tanh(S.phi)));S.hit-=dt;S.shake*=Math.exp(-dt*6);
   if(!auto){const w=g*dt*.17;S.nv+=clamp(S.nt-S.nv,-w,w);
     if(S.nt&&!S.lit&&S.nv>.62){S.lit=1;S.uOn=S.T;S.uOf=1e9}
@@ -1586,7 +1586,7 @@ function step(dt){
   if(auto)return;
   const b=tanh(S.phi);
   if(b>.5)once('a','Colours slide toward blue ahead and toward red in the mirrors. Your watch ticks as normal, but time in town is running ahead.');
-  if(b<-.45)once('r','Riding backward slides the colours ahead toward red, and toward blue in the mirrors.',4600);
+  if(b<-.45)once('r','Riding in reverse slides the colours ahead toward red, and toward blue in the mirrors.',4600);
   if(b>.85&&S.seen.a)once('b','The town bunches up ahead, because light from beside you now seems to arrive from in front.',4600);
   if(b>.9&&S.seen.b&&!$('note').classList.contains('on'))once('m','Your momentum keeps climbing, but the speed needle stalls. Nothing can reach the speed of light.',5200);
   if(S.fin>0&&(S.fin-=dt)<=0)return shiftDone();
@@ -1688,7 +1688,7 @@ function gauge(x,v,end,step,marks,name,unit,col){const c=dc,R=122,A=q=>PI*(1.25+
 function dash(b,g){const c=dc,a=abs(b),col=b<0?'#c8321c':'#1f5fbf',st=[1,2,5,10,20,50,100].find(k=>C/k<=5.5)||200,m=[];c.fillStyle='#17130f';c.fillRect(0,0,640,320);
   for(let k=0;k<C-st*.7;k+=st)m.push([k,k]);m.push([C,'c','#c21b46']);gauge(126,a*C,C,st,m,'speed','m/s',col);
   const top=min(34/C,4.46),e=[.5,1,2,3,4,5].find(k=>k>=top*.99)||5,s2=e<=1?e/2:1;gauge(514,g*a,e,s2,[...Array(round(e/s2)+1)].map((_,i)=>[i*s2,i*s2]),'momentum','× mc',col);
-  c.textAlign='center';c.textBaseline='alphabetic';if(b<-.01){c.fillStyle='#ff7a5c';c.font='700 25px Outfit,sans-serif';c.fillText('reverse',320,104)}c.fillStyle='#fff6e6';c.font='700 44px Outfit,sans-serif';c.fillText((a*100).toFixed(a>.9?1:0)+'%',320,160);c.font='600 22px Outfit,sans-serif';c.fillStyle='#d8cbb6';c.fillText('of light speed',320,194);c.fillStyle='#ffd98a';c.font='600 24px Outfit,sans-serif';c.fillText(g>1.03?'time ×'+g.toFixed(1):'in step',320,236);dashT.needsUpdate=true}
+  c.textAlign='center';c.textBaseline='alphabetic';if(b<-.01){c.fillStyle='#ff7a5c';c.font='700 26px Outfit,sans-serif';c.fillText('reverse',320,96)}c.fillStyle='#ffd98a';c.font='600 26px Outfit,sans-serif';c.fillText('time',320,146);c.font='700 42px Outfit,sans-serif';c.fillText('×'+g.toFixed(1),320,190);dashT.needsUpdate=true}
 const land=document.createElement('canvas'),LX=480,LZ=520,KC={park:[127,159,92],spring:[143,174,102],pond:[143,174,102],vines:[138,160,80],castle:[169,170,116],mill:[154,168,104],farm:[169,176,108],wheat:[220,184,90],sun:[236,198,58],lemon:[147,176,74],olive:[140,158,96],trulli:[222,214,190],maze:[150,176,100],temple:[169,171,120],lean:[169,171,120],pyramid:[169,171,120],meadow:[152,170,104],angel:[169,176,108],forum:[203,185,148],arena:[216,192,154],isle:[127,159,92],'':[176,150,116]};
 /* streets, bridges and every building, drawn as they stand */
 const streets=c=>{c.lineCap=c.lineJoin='round';for(const[w,k]of[[2.2,'#b9a98c'],[0,'#f1e6cf']]){c.strokeStyle=k;for(const e of ED){c.lineWidth=2*(e.h+w);c.beginPath();for(const p of e.p)c.lineTo(p[0],p[1]);c.stroke()}}};
