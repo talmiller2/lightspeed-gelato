@@ -35,6 +35,7 @@ button:disabled{opacity:.55;cursor:default}
 #mb{background:#ff5c8d}#pb{background:#7fd6cf}
 #right{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 #map{width:88px;height:88px;border-radius:50%;border:2px solid #ffffffb0;background:#3a3536}
+#mapb,#tools button{touch-action:none}
 #tools{display:flex;gap:8px;pointer-events:auto}
 #tools button{width:46px;min-height:46px;padding:0;background:var(--glass);border-radius:50%;display:grid;place-items:center}
 #tally{background:var(--glass);border-radius:10px;padding:4px 11px;font-weight:600;white-space:pre;text-align:right;line-height:1.3;font-size:14px;font-variant-numeric:tabular-nums}
@@ -1132,10 +1133,11 @@ function route(){
   pts.push(b);for(const p of pts)if(p[1]==VZ)p[1]=VZ+4.5; // keep clear of the viaduct piers
   return pre.concat(pts)}
 const rlen=p=>p.reduce((s,q,i)=>i?s+hypot(q[0]-p[i-1][0],q[1]-p[i-1][1]):0,0),rp=a=>a[floor(Math.random()*a.length)];
-function order(){
-  let best;for(let k=0;k<90;k++){const vert=Math.random()<.5,s=rp(vert?SX:SZ)*PITCH,bl=vert?J0+floor(Math.random()*(J1-J0)):I0+floor(Math.random()*(I1-I0)),m=bl*PITCH+24+(Math.random()-.5)*12,o=(Math.random()<.5?-1:1)*5.5;
+const lead=()=>{const p=route();for(let i=1;i<p.length;i++){const x=p[i][0]-p[i-1][0],z=p[i][1]-p[i-1][1];if(hypot(x,z)>2)return Math.atan2(x,-z)}return S.h};
+function order(first){
+  let best;for(let k=0;k<160;k++){const vert=Math.random()<.5,s=rp(vert?SX:SZ)*PITCH,bl=vert?J0+floor(Math.random()*(J1-J0)):I0+floor(Math.random()*(I1-I0)),m=bl*PITCH+24+(Math.random()-.5)*12,o=(Math.random()<.5?-1:1)*5.5;
     if(!vert&&bl==1||vert&&m>-250&&(s==48&&o>0||s==96&&o<0))continue;
-    S.tgt=vert?{vert,sx:s,x:s+o,z:m}:{vert,sz:s,x:m,z:s+o};S.tgt.y=HT(S.tgt.x,S.tgt.z);best=S.tgt;const L=rlen(route());if(L>90&&L<(S.n<2?160:280+20*min(S.lv,5))&&!(S.n<2&&!vert&&(s==48||s==VZ)))break}
+    S.tgt=vert?{vert,sx:s,x:s+o,z:m}:{vert,sz:s,x:m,z:s+o};S.tgt.y=HT(S.tgt.x,S.tgt.z);best=S.tgt;const L=rlen(route());if(!first&&k<110&&cos(lead()-S.h)<-.3)continue;if(L>90&&L<(S.n<2?160:280+20*min(S.lv,5))&&!(S.n<2&&!vert&&(s==48||s==VZ)))break}
   const L=rlen(route()),h=max(.7,1-.055*(S.lv-1)),r=Math.random(),q=S.n<2?1:S.lv<2?.6:.4,t=S.ty=r<q?'g':r<(1+q)/2?'s':'f',fs=FLAV.map((_,k)=>k).filter(k=>FLAV[k][2]==t&&k!=S.fl),i=rp(fs),K=KINDS[t];
   S.fl=i;S.meltT=(L/min(base,17)*1.05+7)*h*K.m;S.melt=S.meltT;S.patT=max(L/min(C,17)*1.32+6,(L/min(C,17)*1.9+12)*h*K.p);S.pat=S.patT; // nobody can wait less than light itself would take
   S.oT=S.T;S.otau=S.tau;who.clock(best.x,best.y,best.z,S.T,S.patT);$('hint').textContent=K.h;
@@ -1148,9 +1150,9 @@ function twoClocks(you,they,title){const c=$('t1').getContext('2d');c.setTransfo
 function lose(t){S.lost++;SND.lose(/melt/.test(t));tally();if(S.lost>=3)return end();note(t);order()}
 const idle=()=>{fw=bk=sx=0;keys={};$('fwd').classList.remove('on');$('rev').classList.remove('on');knob()};
 function start(mode,on){SND.open();if(!on)Object.assign(S,{lv:1,tips:0,n:0,aT:0,atau:0,top:0,seen:{}});S.phi=0;setC(mode=='shift'?slowC(S.lv):base);$('two').classList.remove('on');const nt=mode=='shift'&&S.lv%2==0?1:0;$('tn').checked=!!nt;
-  Object.assign(S,{k:0,fin:0,next:0,nt,nv:0,lit:0,uOn:1e9,uOf:1e9,mode,paused:false,x:0,z:-40,y:HT(0,-40),low:false,bar:0,stuck:0,sq:0,rec:0,spin:0,kx:0,kz:0,gT:0,dv:0,dw:0,jx:0,jw:0,h:PI,phi:0,T:20,tau:20,steer:0,lost:0,tgt:null,hit:0});idle();
+  Object.assign(S,{k:0,fin:0,next:0,nt,nv:0,lit:0,uOn:1e9,uOf:1e9,mode,paused:false,x:0,z:-26,y:HT(0,-26),low:false,bar:0,stuck:0,sq:0,rec:0,spin:0,kx:0,kz:0,gT:0,dv:0,dw:0,jx:0,jw:0,h:PI,phi:0,T:20,tau:20,steer:0,lost:0,tgt:null,hit:0});idle();
   for(const k of['menu','over','pause'])$(k).hidden=true;$('hud').hidden=false;$('order').style.visibility=mode=='shift'?'visible':'hidden';who.show(false);
-  if(mode=='shift')order();tally();note(mode=='shift'?(S.lv>1?`Shift ${S.lv}. Light now moves at ${C} metres a second.${nt?' Night is falling.':''}`:'Follow the pink line to the balloons.'):'Try Forward for blue, then Back for red. Pause to change the speed of light.',5000)}
+  if(mode=='shift'){order(1);S.h=lead()}tally();note(mode=='shift'?(S.lv>1?`Shift ${S.lv}. Light now moves at ${C} metres a second.${nt?' Night is falling.':''}`:'Follow the pink line to the balloons.'):'Try Forward for blue, then Back for red. Pause to change the speed of light.',5000)}
 function sheet(){$('oa').textContent=fmt(S.atau+S.tau-20);$('ob').textContent=fmt(S.aT+S.T-20);S.mode='over';S.tgt=null;who.show(false);$('hud').hidden=true;$('pause').hidden=true;$('over').hidden=false}
 function end(){const f=S.mode=='free';$('ot').textContent=f?'Nice ride':S.lv>1?`You reached shift ${S.lv}`:'Shift over';
   const b=+(store.get('lg-best')||0),nb=!f&&S.tips>b;if(nb)store.set('lg-best',S.tips);
@@ -1171,8 +1173,8 @@ const KM={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',Arr
 addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;if(!$('big').hidden){if(e.code=='Escape'||e.code=='KeyM')bigMap(false);return}if(e.code=='KeyM')return bigMap(true);if(e.code=='Escape'||e.code=='KeyP')return pause(!S.paused);if(KM[e.code]&&(S.mode=='shift'||S.mode=='free')&&!S.paused){keys[KM[e.code]]=1;e.preventDefault()}});
 addEventListener('keyup',e=>{if(KM[e.code])keys[KM[e.code]]=0});
 addEventListener('blur',idle);document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true);SND.sleep(document.hidden)});
-$('play').onclick=()=>start('shift');$('free').onclick=()=>start('free');$('again').onclick=()=>{if(S.next){S.aT+=S.T-20;S.atau+=S.tau-20;S.lv++;start('shift',1)}else start(S.last||'shift')};$('home').onclick=menu;$('pau').onclick=()=>pause(true);$('res').onclick=()=>pause(false);$('quit').onclick=end;
-const snd=()=>$('sw').style.display=SND.mute?'none':'';snd();$('snd').onclick=()=>{SND.open();SND.mute=!SND.mute;snd()};
+$('play').onclick=()=>start('shift');$('free').onclick=()=>start('free');$('again').onclick=()=>{if(S.next){S.aT+=S.T-20;S.atau+=S.tau-20;S.lv++;start('shift',1)}else start(S.last||'shift')};$('home').onclick=menu;$('res').onclick=()=>pause(false);$('quit').onclick=end;
+const snd=()=>$('sw').style.display=SND.mute?'none':'';snd();
 for(const[id,k]of[['va','all'],['ve','eng']]){$(id).value=round(SND.vol[k]*100);$(id).oninput=e=>{SND.vol[k]=e.target.value/100;SND.save();if(SND.mute){SND.mute=false;snd()}};$(id).onchange=()=>SND.click()}
 document.addEventListener('click',e=>{if(e.target.closest('.sheet button,.tg')){SND.open();SND.click()}});
 $('cs').oninput=e=>{const v=+e.target.value;base=S.mode=='shift'?v/SLOW[min(S.lv,SLOW.length)-1]:v;setC(v)};$('tn').onchange=e=>{S.nt=e.target.checked?1:0};
@@ -1322,7 +1324,8 @@ function bigDraw(){const cv=$('bigc'),d=min(devicePixelRatio||1,2.5),W=innerWidt
     if(p){c.strokeStyle='#fff8ea';c.lineWidth=4;c.fillStyle=LC[k];c.strokeText(n,p[0],p[1]+8);c.fillText(n,p[0],p[1]+8)}}
   c.save();c.translate(X(S.x),Y(S.z));c.fillStyle='#1b121433';c.beginPath();c.arc(0,0,20,0,7);c.fill();c.rotate(S.h);c.fillStyle='#fff';c.strokeStyle='#1b1214';c.lineWidth=2.5;c.beginPath();c.moveTo(0,-15);c.lineTo(10,11);c.lineTo(0,6);c.lineTo(-10,11);c.closePath();c.fill();c.stroke();c.restore()}
 function bigMap(v){if(S.mode!='shift'&&S.mode!='free'||v&&S.paused)return;S.paused=v;idle();$('big').hidden=!v;if(v){$('bt').hidden=!S.tgt;B.s=0;B.x=0;B.z=-140;bigDraw()}}
-$('mapb').onclick=()=>{SND.click();bigMap(true)};$('bx').onclick=()=>{SND.click();bigMap(false)};
+const tap=(id,f)=>{const el=$(id);let t=0;el.addEventListener('pointerup',e=>{const b=el.getBoundingClientRect();if(e.button||e.clientX<b.left-8||e.clientX>b.right+8||e.clientY<b.top-8||e.clientY>b.bottom+8)return;t=performance.now();f()});el.addEventListener('click',()=>{if(performance.now()-t>700)f()})};
+tap('pau',()=>pause(true));tap('snd',()=>{SND.open();SND.mute=!SND.mute;snd()});tap('mapb',()=>{SND.open();SND.click();bigMap(true)});$('bx').onclick=()=>{SND.click();bigMap(false)};
 const zoom=(k,x=innerWidth/2,y=innerHeight/2)=>{const s=B.s,wx=(x-innerWidth/2)/s+B.x,wz=(y-innerHeight/2)/s+B.z;B.s=clamp(s*k,min(innerWidth/740,innerHeight/680)*.95,6);B.x=wx-(x-innerWidth/2)/B.s;B.z=wz-(y-innerHeight/2)/B.s;bigDraw()};
 $('bp').onclick=()=>zoom(1.6);$('bm').onclick=()=>zoom(1/1.6);$('bc').onclick=()=>{B.x=S.x;B.z=S.z;B.s=max(B.s,1.7);bigDraw()};
 {const cv=$('bigc'),P=new Map();cv.addEventListener('pointerdown',e=>{P.set(e.pointerId,[e.clientX,e.clientY]);try{cv.setPointerCapture(e.pointerId)}catch(_){}});
