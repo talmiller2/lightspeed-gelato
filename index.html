@@ -48,10 +48,10 @@ button:disabled{opacity:.55;cursor:default}
 #two{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 226px);margin:auto;width:268px;background:#140f12e6;border-radius:18px;padding:12px 14px;text-align:center;opacity:0;transform:translateY(-8px);transition:opacity .25s,transform .25s}
 #two.on{opacity:1;transform:none;pointer-events:auto}#two b{display:block;font-size:18px;line-height:1.2}#two canvas{width:240px;height:120px;display:block;margin:6px 0 2px}#two .n{display:grid;grid-template-columns:1fr 1fr;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}#two p{margin:6px 0 0;font-size:14px;line-height:1.3}
 #hint{display:block;font-size:13px;line-height:1.25;margin-top:3px;color:#ffd98a}#hint:empty{display:none}
-#mapb{position:relative;padding:0;min-height:0;border-radius:50%;background:none;pointer-events:auto;line-height:0}#mapb svg{position:absolute;right:-3px;bottom:-3px;width:28px;height:28px;padding:6px;border-radius:50%;background:#1b1214;color:#fff4dd}
+#mapb{position:relative;padding:0;min-height:0;border-radius:50%;background:none;pointer-events:auto;line-height:0}#mapb{margin:7px 0}#nn,#big .n{position:absolute;width:24px;height:24px;border-radius:50%;background:#fff4dd;border:1.5px solid #1b1214;color:#b3122f;font:800 17px/22.5px Outfit,Inter,sans-serif;text-align:center;box-sizing:border-box;pointer-events:none}#nn{left:calc(50% - 12px);top:calc(50% - 12px)}#mapb svg{position:absolute;right:-3px;bottom:-3px;width:28px;height:28px;padding:6px;border-radius:50%;background:#1b1214;color:#fff4dd}
 #big{position:fixed;inset:0;background:#20323a;touch-action:none}#big>canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
 #big .t{position:absolute;left:max(14px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 12px);background:#1b1214e0;border-radius:14px;padding:9px 14px;font-weight:700;pointer-events:none}#big .t span{display:block;font-weight:400;font-size:14px;line-height:1.35}#big i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
-#big .x{position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 12px)}
+#big .n{left:calc(50% - 18px);top:calc(env(safe-area-inset-top,0px) + 24px);width:36px;height:36px;font-size:24px;line-height:34.5px}#big .n:before{content:"";position:absolute;left:50%;top:-13px;margin-left:-8px;border:8px solid transparent;border-top:0;border-bottom:10px solid #b3122f}#big .x{position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 12px)}
 #big .z{position:absolute;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 16px);display:grid;gap:8px}#big button{background:#1b1214e6}#big .z button{width:52px;height:52px;padding:0;font-size:26px;line-height:1}#big .z button:last-child{font-size:14px}
 #ctl{position:absolute;left:max(14px,env(safe-area-inset-left,0px));right:max(14px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;justify-content:space-between;align-items:flex-end}
 #ctl>*{pointer-events:auto;touch-action:none}
@@ -107,7 +107,7 @@ input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--rasp)}
         <button id="snd" aria-label="Sound on or off"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path id="sw" d="M17 9q2 3 0 6M20 6q4 6 0 12"/></svg></button>
         <button id="pau" aria-label="Pause and physics switches"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><rect x="3" y="2" width="5" height="16" rx="1.5"/><rect x="12" y="2" width="5" height="16" rx="1.5"/></svg></button>
       </div>
-      <button id="mapb" aria-label="Open the full map"><canvas id="map" width="184" height="184"></canvas><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 1h5v5M6 15H1v-5M15 1l-5 5M1 15l5-5"/></svg></button>
+      <button id="mapb" aria-label="Open the full map"><canvas id="map" width="184" height="184"></canvas><b id="nn">N</b><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 1h5v5M6 15H1v-5M15 1l-5 5M1 15l5-5"/></svg></button>
       <div id="tally"></div>
     </div>
   </div>
@@ -123,7 +123,7 @@ input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--rasp)}
   </div>
 </div>
 
-<div id="big" hidden><canvas id="bigc" aria-label="Map of the whole town"></canvas><div class="t">The town<span><i style="background:#fff"></i>You</span><span><i style="background:#ee8db0"></i>Gelato shops</span><span>North is up</span><span id="bt"><i style="background:#e0265f"></i>Customer</span></div><button class="x" id="bx">Close</button><div class="z"><button id="bp" aria-label="Zoom in">+</button><button id="bm" aria-label="Zoom out">−</button><button id="bc">Me</button></div></div>
+<div id="big" hidden><canvas id="bigc" aria-label="Map of the whole town"></canvas><b class="n" aria-label="North">N</b><div class="t">The town<span><i style="background:#fff"></i>You</span><span><i style="background:#ee8db0"></i>Gelato shops</span><span id="bt"><i style="background:#e0265f"></i>Customer</span></div><button class="x" id="bx">Close</button><div class="z"><button id="bp" aria-label="Zoom in">+</button><button id="bm" aria-label="Zoom out">−</button><button id="bc">Me</button></div></div>
 
 <div id="open" hidden>
   <div id="ob0"></div>
@@ -1703,7 +1703,7 @@ const LOOK=[70,-52];
 const LM=[['Express lookout',LOOK[0],LOOK[1],0],['Castle',-166,-122,0],['Windmill',218,-132,0],['Church',-31,23,0],['Clock tower',28,24,0],['Pantheon',28,-28,0],['Great Fountain',-20,-25,0],['Colosseum',0,-336,0],['Spanish Steps',-72,-120,0],['Forum',-60,-281,0],['Triumphal arch',-8,-216,0],['Basilica',-311,-22,0],['Angel fortress',35,78,0],['Pyramid',252,-258,0],['Market',144,24,0],['Lighthouse',0,177,2],['Hilltop temple',-210,-356,0],['Leaning tower',-124,-292,0],['Shipyard',288,176,2],['Harbour',164,172,2],['Beach',-170,180,2],['Cone houses',292,-375,0],['Hedge maze',278,-51,1],['Fishing quarter',-276,104,2],['Lemon groves',-300,-296,1],['Sunflowers',128,-368,1],['Vineyards',286,-184,1],['Obelisk',-250,-22,0],['Fountain circus',-84,94,1],['Aqueduct',-172,-250,0],['Duck pond',82,-364,1],['Express viaduct',40,-96,0],['River path',84,-20,2],['Spring',77,-266,1]],LC=['#7a2f1c','#2f6a2c','#14506e'],B={s:1,x:0,z:-140};
 const LMR=LM;
 function bigDraw(){const cv=$('bigc'),d=min(devicePixelRatio||1,2.5),W=innerWidth,H=innerHeight;if(cv.width!=round(W*d)||cv.height!=round(H*d)){cv.width=round(W*d);cv.height=round(H*d)}
-  const lo=min(W/870,H/720)*.97;B.s=clamp(B.s,lo,6);B.x=clamp(B.x,-420,440);B.z=clamp(B.z,-445,240);const c=cv.getContext('2d'),s=B.s,X=x=>(x-B.x)*s+W/2,Y=z=>(z-B.z)*s+H/2;
+  const lo=min(W/870,(H-52)/720)*.97;B.s=clamp(B.s,lo,6);B.x=clamp(B.x,-420,440);B.z=clamp(B.z,-445,240);const c=cv.getContext('2d'),s=B.s,X=x=>(x-B.x)*s+W/2,Y=z=>(z-B.z)*s+H/2;$('big').querySelector('.n').style.top=`max(env(safe-area-inset-top,0px) + 18px,${min(Y(-438)-44,H/2).toFixed(0)}px)`;
   c.setTransform(d,0,0,d,0,0);c.fillStyle='#96a670';c.fillRect(0,0,W,H);
   c.setTransform(d*s,0,0,d*s,d*(W/2-B.x*s),d*(H/2-B.z*s));c.fillStyle='#4d8fa8';c.beginPath();for(let x=-2500;x<=2500;x+=20)c.lineTo(x,157+cb(x));c.lineTo(2600,4000);c.lineTo(-2600,4000);c.fill();c.drawImage(land,-LX,-LZ);landVec(c);const K=c;
   c.strokeStyle='#4a2c2090';c.lineWidth=1.2;c.setLineDash([3,3]);c.beginPath();c.moveTo(-EX,48);c.lineTo(EX,48);c.stroke();c.setLineDash([]);c.fillStyle='#4a1016';for(const t of trams.concat(express))if(t.x>t.xa&&t.x<t.xb)K.fillRect(t.x-5.5,t.z-1.6,11,3.2);
@@ -1715,10 +1715,10 @@ function bigDraw(){const cv=$('bigc'),d=min(devicePixelRatio||1,2.5),W=innerWidt
   for(const[n,x,z,k]of LMR){const px=X(x),py=Y(z),w=c.measureText(n).width;if(px<-60||py<-20||px>W+60||py>H+20)continue;let p=null;for(const b of[[px+9,py-8],[px-9-w,py-8],[px-w/2,py-24],[px-w/2,py+7],[px+6,py-22],[px+6,py+6],[px-6-w,py-22],[px-6-w,py+6]]){const q=[b[0]-2,b[1],w+4,16];if(q[0]>2&&q[0]+q[2]<W-2&&!hit(q,n)){p=b;used.push(q);break}}
     if(p){c.strokeStyle='#fff8ea';c.lineWidth=4;c.fillStyle=LC[k];c.strokeText(n,p[0],p[1]+8);c.fillText(n,p[0],p[1]+8)}}
   c.save();c.translate(X(me[0]),Y(me[1]));c.fillStyle='#1b121433';c.beginPath();c.arc(0,0,20,0,7);c.fill();c.rotate(S.h);c.fillStyle='#fff';c.strokeStyle='#1b1214';c.lineWidth=2.5;c.beginPath();c.moveTo(0,-15);c.lineTo(10,11);c.lineTo(0,6);c.lineTo(-10,11);c.closePath();c.fill();c.stroke();c.restore()}
-function bigMap(v){if(S.mode!='shift'&&S.mode!='free'||v&&S.paused)return;S.paused=v;idle();$('big').hidden=!v;if(v){$('bt').hidden=!S.tgt;$('bt').lastChild.textContent=S.tgt&&S.tgt.shop?'Next shop':'Customer';B.s=0;B.x=15;B.z=-105;bigDraw()}}
+function bigMap(v){if(S.mode!='shift'&&S.mode!='free'||v&&S.paused)return;S.paused=v;idle();$('big').hidden=!v;if(v){$('bt').hidden=!S.tgt;$('bt').lastChild.textContent=S.tgt&&S.tgt.shop?'Next shop':'Customer';B.s=0;B.x=15;B.z=-105;bigDraw();B.z-=26/B.s;bigDraw()}}
 const tap=(id,f)=>{const el=$(id);let t=0;el.addEventListener('pointerup',e=>{const b=el.getBoundingClientRect();if(e.button||e.clientX<b.left-8||e.clientX>b.right+8||e.clientY<b.top-8||e.clientY>b.bottom+8)return;t=performance.now();f()});el.addEventListener('click',()=>{if(performance.now()-t>700)f()})};
 tap('pau',()=>pause(true));tap('snd',()=>{SND.open();SND.mute=!SND.mute;snd()});tap('mapb',()=>{SND.open();SND.click();bigMap(true)});$('bx').onclick=()=>{SND.click();bigMap(false)};
-const zoom=(k,x=innerWidth/2,y=innerHeight/2)=>{const s=B.s,wx=(x-innerWidth/2)/s+B.x,wz=(y-innerHeight/2)/s+B.z;B.s=clamp(s*k,min(innerWidth/870,innerHeight/720)*.97,6);B.x=wx-(x-innerWidth/2)/B.s;B.z=wz-(y-innerHeight/2)/B.s;bigDraw()};
+const zoom=(k,x=innerWidth/2,y=innerHeight/2)=>{const s=B.s,wx=(x-innerWidth/2)/s+B.x,wz=(y-innerHeight/2)/s+B.z;B.s=clamp(s*k,min(innerWidth/870,(innerHeight-52)/720)*.97,6);B.x=wx-(x-innerWidth/2)/B.s;B.z=wz-(y-innerHeight/2)/B.s;bigDraw()};
 $('bp').onclick=()=>zoom(1.6);$('bm').onclick=()=>zoom(1/1.6);$('bc').onclick=()=>{B.x=S.x;B.z=S.z;B.s=max(B.s,1.7);bigDraw()};
 {const cv=$('bigc'),P=new Map();cv.addEventListener('pointerdown',e=>{P.set(e.pointerId,[e.clientX,e.clientY]);try{cv.setPointerCapture(e.pointerId)}catch(_){}});
  cv.addEventListener('pointermove',e=>{const a=P.get(e.pointerId);if(!a)return;const o=[...P.entries()].find(([k])=>k!=e.pointerId);const n=[e.clientX,e.clientY];if(o){const q=o[1],k=hypot(n[0]-q[0],n[1]-q[1])/max(10,hypot(a[0]-q[0],a[1]-q[1]));B.x-=(n[0]-a[0])/2/B.s;B.z-=(n[1]-a[1])/2/B.s;P.set(e.pointerId,n);zoom(k,(n[0]+q[0])/2,(n[1]+q[1])/2)}else{B.x-=(n[0]-a[0])/B.s;B.z-=(n[1]-a[1])/B.s;P.set(e.pointerId,n);bigDraw()}});
@@ -1727,8 +1727,8 @@ function map(r){const me=[S.x,S.z],s=.62,c=mc,K=c;c.setTransform(1,0,0,1,0,0);c.
   c.fillStyle='#4a1016';for(const t of trams.concat(express))if(t.x>t.xa&&t.x<t.xb)K.fillRect(t.x-7,t.z-3,14,6);
   if(r.length){c.strokeStyle='#e0265f';c.lineWidth=6;c.lineJoin='round';c.beginPath();r.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.stroke();c.fillStyle='#e0265f';c.beginPath();c.arc(S.tgt.x,S.tgt.z,11,0,7);c.fill()}
   c.setTransform(1,0,0,1,92,104);c.fillStyle='#1b1214';c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.moveTo(0,-13);c.lineTo(9,10);c.lineTo(0,5);c.lineTo(-9,10);c.closePath();c.stroke();c.fill();
-  // north, on the rim; the button steps aside for it, since the whole map opens on a tap
-  const n=-S.h,q=((n-2.36)%(2*PI)+3*PI)%(2*PI)-PI,R=69;$('mapb').lastElementChild.style.opacity=abs(q)<.68?0:1;c.setTransform(1,0,0,1,92+sin(n)*R,92-cos(n)*R);c.fillStyle='#fff4dd';c.strokeStyle='#1b1214';c.lineWidth=2.5;c.beginPath();c.arc(0,0,20,0,7);c.fill();c.stroke();c.fillStyle='#b3122f';c.font='800 34px Outfit,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('N',0,2);c.rotate(n);c.beginPath();c.moveTo(0,-29);c.lineTo(8,-19);c.lineTo(-8,-19);c.fill()}
+  // north rides on the rim; the button steps aside for it, since the whole map opens on a tap
+  const n=-S.h,q=((n-2.36)%(2*PI)+3*PI)%(2*PI)-PI;$('mapb').querySelector('svg').style.opacity=abs(q)<.62?0:1;$('nn').style.transform=`translate(${(sin(n)*43).toFixed(1)}px,${(-cos(n)*43).toFixed(1)}px)`}
 
 let last=0,acc=0,fr=0;
 function loop(t){requestAnimationFrame(loop);const dt=min((t-last)/1000,.05);acc+=(t-last)/1000;last=t;fr++;
